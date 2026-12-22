@@ -152,13 +152,20 @@ struct FixFirstCard: View {
             }
             VStack(spacing: 0) {
                 ForEach(fixes.prefix(6)) { fix in
-                    HStack(spacing: 12) {
-                        Image(systemName: fix.account.category.symbol).font(.system(size: 14)).foregroundStyle(look.muted).frame(width: 20)
-                        Text(fix.account.service).font(.system(size: 14, weight: .medium)).lineLimit(1)
-                        Spacer(minLength: 12)
-                        Text(fix.title).font(.system(size: 13)).foregroundStyle(look.secondary).lineLimit(1)
+                    Button {
+                        store.selectedAccount = fix.account.id
+                        store.section = fix.kind == .moveEmail ? .move : .accounts
+                    } label: {
+                        HStack(spacing: 12) {
+                            Image(systemName: fix.account.category.symbol).font(.system(size: 14)).foregroundStyle(look.muted).frame(width: 20)
+                            Text(fix.account.service).font(.system(size: 14, weight: .medium)).lineLimit(1)
+                            Spacer(minLength: 12)
+                            Text(fix.title).font(.system(size: 13)).foregroundStyle(look.secondary).lineLimit(1)
+                            Image(systemName: "chevron.right").font(.system(size: 11)).foregroundStyle(look.muted)
+                        }
+                        .frame(height: 36).contentShape(.rect)
                     }
-                    .frame(height: 36)
+                    .buttonStyle(.plain)
                     .accessibilityElement(children: .combine)
                     if fix.id != fixes.prefix(6).last?.id { Rectangle().fill(look.hairline).frame(height: 1).padding(.leading, 32) }
                 }

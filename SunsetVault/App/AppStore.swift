@@ -2,17 +2,23 @@ import LocalAuthentication
 import SwiftUI
 
 enum AppSection: String, CaseIterable, Identifiable {
-    case home, settings
+    case home, accounts, move, family, settings
     var id: String { rawValue }
     var label: String {
         switch self {
         case .home: String(localized: "Home")
+        case .accounts: String(localized: "Accounts")
+        case .move: String(localized: "Move checklist")
+        case .family: String(localized: "Family")
         case .settings: String(localized: "Settings")
         }
     }
     var symbol: String {
         switch self {
         case .home: "sun.horizon"
+        case .accounts: "person.crop.rectangle"
+        case .move: "checklist"
+        case .family: "person.2"
         case .settings: "gearshape"
         }
     }
@@ -47,6 +53,9 @@ final class AppStore {
     private(set) var phase: Phase
     private(set) var data = VaultData()
     var section: AppSection = .home
+    var selectedAccount: UUID?
+    /// The account being added or edited, if the editor is open.
+    var editingAccount: Account?
     var toast: Toast?
     var errorText: String?
 
@@ -108,7 +117,7 @@ final class AppStore {
         undo?.removeAllActions(withTarget: self)
         secure.lock()
         data = VaultData()
-        toast = nil; errorText = nil
+        toast = nil; errorText = nil; selectedAccount = nil; editingAccount = nil
         themes.preview = nil
         phase = .locked
     }
@@ -165,6 +174,36 @@ final class AppStore {
         do { try await work() } catch {
             if !Gate.wasCancelled(error) { errorText = error.localizedDescription }
         }
+    }
+
+    // MARK: Accounts
+
+    func account(_ id: UUID?) -> Account? { data.accounts.first { $0.id == id } }
+    func open(_ account: Account) { selectedAccount = account.id; section = .accounts }
+
+    @discardableResult
+    func save(_ account: Account) -> Bool {
+        let isNew = self.account(account.id) == nil
+        let name = isNew ? String(localized: "Added \(account.service)") : String(localized: "Changed \(account.service)")
+        return change(name) { data in
+            var new = account
+            if let i = data.accounts.firstIndex(where: { $0.id == account.id }) {
+                data.trackMove(&new, from: data.accounts[i].emailID)
+                data.accounts[i] = new
+            } else { data.accounts.append(new) }
+        }
+    }
+    func setArchived(_ account: Account, _ archived: Bool) {
+        change(archived ? String(localized: "Archived \(account.service)") : String(localized: "Restored \(account.service)"), toast: true) { data in
+            if let i = data.accounts.firstIndex(where: { $0.id == account.id }) { data.accounts[i].isArchived = archived }
+        }
+    }
+    func delete(_ account: Account) {
+        change(String(localized: "Deleted \(account.service)"), toast: true) { data in
+            data.accounts.removeAll { $0.id == account.id }
+            for i in data.subscriptions.indices where data.subscriptions[i].accountID == account.id { data.subscriptions[i].accountID = nil }
+        }
+        if selectedAccount == account.id { selectedAccount = nil }
     }
 
     func removeDemoData() {

@@ -40,6 +40,11 @@ struct AppCommands: Commands {
                 .keyboardShortcut(",")
                 .disabled(store.phase != .unlocked)
         }
+        CommandGroup(replacing: .newItem) {
+            Button("New account") { store.editingAccount = Account() }
+                .keyboardShortcut("n")
+                .disabled(store.phase != .unlocked)
+        }
         CommandMenu("Go") {
             ForEach(Array(AppSection.allCases.enumerated()), id: \.element) { i, section in
                 Button(section.label) { store.section = section }

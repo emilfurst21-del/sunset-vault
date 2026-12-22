@@ -2,6 +2,13 @@
 
 What changed in each version, in plain words.
 
+## 0.2
+
+- Accounts: add, edit, archive and delete with undo, search, filters, sorting and grouping by email
+- Move checklist: every account on an old or hacked email, most important first, with five steps each
+- When everything is moved, the sun sets and the city lights up
+- Family: mark accounts as Dad's or Brother's and follow a handover checklist
+
 ## 0.1
 
 - The look: three themes (Miami Sunset, Midnight Neon, Clean) in light and dark

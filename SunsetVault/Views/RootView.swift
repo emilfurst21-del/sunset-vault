@@ -39,6 +39,9 @@ struct MainView: View {
             Group {
                 switch store.section {
                 case .home: HomeView()
+                case .accounts: AccountsView()
+                case .move: MoveView()
+                case .family: FamilyView()
                 case .settings: SettingsView()
                 }
             }
@@ -49,6 +52,7 @@ struct MainView: View {
         .animation(reduceMotion ? nil : .quick, value: store.section)
         .background { PageBackground() }
         .overlay(alignment: .bottom) { ToastView() }
+        .sheet(item: .init(get: { store.editingAccount }, set: { store.editingAccount = $0 })) { AccountEditor(draft: $0).environment(\.look, look) }
         .onAppear { store.undo = undo }
         .onChange(of: undo) { store.undo = undo }
     }

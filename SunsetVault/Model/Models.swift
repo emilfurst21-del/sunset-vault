@@ -8,6 +8,16 @@ struct VaultData: Codable, Equatable {
     var accounts: [Account] = []
     var subscriptions: [Subscription] = []
     var hasDemoData = false
+
+    /// Remembers which old email an account is leaving, so finished moves still show in the checklist.
+    func trackMove(_ account: inout Account, from previous: UUID?) {
+        func unsafe(_ id: UUID?) -> Bool { emails.first { $0.id == id }?.label.needsMove ?? false }
+        guard account.emailID != previous else { return }
+        account.lastChanged = .now
+        if unsafe(previous), !unsafe(account.emailID) { account.movingFrom = previous }
+        // Back on an unsafe email: the move starts over.
+        if unsafe(account.emailID) { account.movingFrom = nil }
+    }
 }
 
 /// An enum the user can pick from. Raw values are saved, so never rename them.
