@@ -3,8 +3,6 @@ import SwiftUI
 struct SubscriptionsView: View {
     @Environment(AppStore.self) private var store
     @Environment(\.look) private var look
-    @State private var openID: UUID?
-
     var body: some View {
         let subs = store.data.subscriptions
         if subs.isEmpty {
@@ -45,7 +43,7 @@ struct SubscriptionsView: View {
         }
         return VStack(spacing: 0) {
             ForEach(sorted) { sub in
-                SubscriptionRow(sub: sub, isOpen: openID == sub.id) { openID = openID == sub.id ? nil : sub.id }
+                SubscriptionRow(sub: sub, isOpen: store.selectedSubscription == sub.id) { store.selectedSubscription = store.selectedSubscription == sub.id ? nil : sub.id }
                 if sub.id != sorted.last?.id { Rectangle().fill(look.hairline).frame(height: 1).padding(.leading, 48) }
             }
         }

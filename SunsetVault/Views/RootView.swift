@@ -55,6 +55,7 @@ struct MainView: View {
         .animation(reduceMotion ? nil : .quick, value: store.section)
         .background { PageBackground() }
         .overlay(alignment: .bottom) { ToastView() }
+        .overlay { if store.showPalette { PaletteView() } }
         .sheet(item: .init(get: { store.editingAccount }, set: { store.editingAccount = $0 })) { AccountEditor(draft: $0).environment(\.look, look) }
         .sheet(item: .init(get: { store.editingSubscription }, set: { store.editingSubscription = $0 })) { SubscriptionEditor(draft: $0).environment(\.look, look) }
         .sheet(item: .init(get: { store.editingPassword }, set: { store.editingPassword = $0 })) { PasswordEditor(account: $0.account, typed: $0.suggested ?? "").environment(\.look, look) }
@@ -100,6 +101,17 @@ struct Sidebar: View {
                 ForEach(AppSection.allCases) { section in SidebarRow(section: section) }
             }
             Spacer()
+            Button { store.showPalette = true } label: {
+                HStack(spacing: 10) {
+                    Image(systemName: "magnifyingglass").font(.system(size: 14)).frame(width: 20)
+                    Text("Quick search").font(.system(size: 14))
+                    Spacer()
+                    Keycap("⌘K")
+                }
+                .foregroundStyle(look.secondary)
+                .padding(.horizontal, 12).frame(height: 34).contentShape(.rect)
+            }
+            .buttonStyle(.plain)
             Button { store.lock() } label: {
                 HStack(spacing: 10) {
                     Image(systemName: "lock").font(.system(size: 14)).frame(width: 20)

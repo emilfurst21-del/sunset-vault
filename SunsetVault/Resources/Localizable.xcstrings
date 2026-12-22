@@ -1,0 +1,1665 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "%@ (%@)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ (%2$@)"
+          }
+        }
+      }
+    },
+    "%@ free trial ends on %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ free trial ends on %2$@"
+          }
+        }
+      }
+    },
+    "%@ is used by %lld accounts. Change those first." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ is used by %2$lld accounts. Change those first."
+          }
+        }
+      }
+    },
+    "%@ per month, %@ per year" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ per month, %2$@ per year"
+          }
+        }
+      }
+    },
+    "%@ renews on %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ renews on %2$@"
+          }
+        }
+      }
+    },
+    "%@ renews on %@, %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ renews on %2$@, %3$@"
+          }
+        }
+      }
+    },
+    "%@ trial ends on %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ trial ends on %2$@"
+          }
+        }
+      }
+    },
+    "%@ will be charged" : {
+
+    },
+    "%@, %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@, %2$@"
+          }
+        }
+      }
+    },
+    "%lld" : {
+
+    },
+    "%lld accounts" : {
+
+    },
+    "%lld accounts share a password" : {
+
+    },
+    "%lld days before" : {
+
+    },
+    "%lld minutes" : {
+
+    },
+    "%lld of %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld of %2$lld"
+          }
+        }
+      }
+    },
+    "%lld of %lld accounts are off old or compromised emails" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld of %2$lld accounts are off old or compromised emails"
+          }
+        }
+      }
+    },
+    "%lld of %lld accounts ask for a second proof" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld of %2$lld accounts ask for a second proof"
+          }
+        }
+      }
+    },
+    "%lld of %lld accounts moved off your old email" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld of %2$lld accounts moved off your old email"
+          }
+        }
+      }
+    },
+    "%lld of %lld accounts moved. Start at the top." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld of %2$lld accounts moved. Start at the top."
+          }
+        }
+      }
+    },
+    "%lld of %lld passwords were changed after your email was hacked" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld of %2$lld passwords were changed after your email was hacked"
+          }
+        }
+      }
+    },
+    "%lld of %lld saved passwords are strong and used once" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld of %2$lld saved passwords are strong and used once"
+          }
+        }
+      }
+    },
+    "%lld of %lld steps" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld of %2$lld steps"
+          }
+        }
+      }
+    },
+    "%lld of 100" : {
+
+    },
+    "%lld passwords will be exported." : {
+
+    },
+    "%lld steps left to move it" : {
+
+    },
+    "%lld to add, %lld to update, %lld to skip" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld to add, %2$lld to update, %3$lld to skip"
+          }
+        }
+      }
+    },
+    "1 account" : {
+
+    },
+    "1 day before" : {
+
+    },
+    "1 minute" : {
+
+    },
+    "1 password will be exported." : {
+
+    },
+    "1 step left to move it" : {
+
+    },
+    "1. In Passwords, choose File > Export All Passwords to File.\n2. Save the CSV file somewhere you will find it.\n3. Choose it here. You see everything before it is saved." : {
+
+    },
+    "A checklist takes each account off an old or hacked email." : {
+
+    },
+    "A free trial ends soon" : {
+
+    },
+    "A subscription renews soon" : {
+
+    },
+    "Accent" : {
+
+    },
+    "Accounts" : {
+
+    },
+    "Accounts that need work will show up here, most important first." : {
+
+    },
+    "Accounts you look after for someone else, and what is left before they take over" : {
+
+    },
+    "Accounts, passwords and subscriptions in one place." : {
+
+    },
+    "Active" : {
+
+    },
+    "Active subscriptions" : {
+
+    },
+    "Add" : {
+
+    },
+    "Add a new email in Settings" : {
+
+    },
+    "Add a subscription with its price and next renewal. The app works out the rest." : {
+
+    },
+    "Add account" : {
+
+    },
+    "Add an account for %@" : {
+
+    },
+    "Add another email" : {
+
+    },
+    "Add demo data" : {
+
+    },
+    "Add email" : {
+
+    },
+    "Add password" : {
+
+    },
+    "Add password for %@" : {
+
+    },
+    "Add subscription" : {
+
+    },
+    "Add the addresses you sign in with, so the app knows which accounts need to move." : {
+
+    },
+    "Add to favorites" : {
+
+    },
+    "Add your accounts to see what needs moving" : {
+
+    },
+    "Add your first account" : {
+
+    },
+    "Added %@" : {
+
+    },
+    "After 5 minutes without use, and when your Mac sleeps." : {
+
+    },
+    "Agree on who will own the account" : {
+
+    },
+    "All %lld accounts are moved. You can close the old inbox now." : {
+
+    },
+    "All accounts are moved" : {
+
+    },
+    "All categories" : {
+
+    },
+    "All emails" : {
+
+    },
+    "All saved passwords" : {
+
+    },
+    "Already has a password" : {
+
+    },
+    "Appearance" : {
+
+    },
+    "Apple" : {
+
+    },
+    "Apple's Passwords app" : {
+
+    },
+    "Archive" : {
+
+    },
+    "Archive it here" : {
+
+    },
+    "Archived" : {
+
+    },
+    "Archived %@" : {
+
+    },
+    "Authenticator app" : {
+
+    },
+    "Back" : {
+
+    },
+    "back up your passwords" : {
+
+    },
+    "Background picture" : {
+
+    },
+    "Backup" : {
+
+    },
+    "Backup password" : {
+
+    },
+    "Backup restored" : {
+
+    },
+    "Backup saved and checked" : {
+
+    },
+    "Belongs to" : {
+
+    },
+    "Billing period" : {
+
+    },
+    "Blue card" : {
+
+    },
+    "Blur" : {
+
+    },
+    "Body text stays readable on every theme." : {
+
+    },
+    "bring back your data from before the restore" : {
+
+    },
+    "Brother" : {
+
+    },
+    "Cancel" : {
+
+    },
+    "Cancel before then, or you pay %@" : {
+
+    },
+    "Cancelled" : {
+
+    },
+    "Capital letters" : {
+
+    },
+    "Category" : {
+
+    },
+    "Change" : {
+
+    },
+    "Change password" : {
+
+    },
+    "Change password for %@" : {
+
+    },
+    "Change the email" : {
+
+    },
+    "Change the email for %@" : {
+
+    },
+    "Change the email to theirs" : {
+
+    },
+    "Change the password" : {
+
+    },
+    "Change the password, it is older than the hack" : {
+
+    },
+    "Changed %@" : {
+
+    },
+    "Changed since the hack" : {
+
+    },
+    "Check before importing" : {
+
+    },
+    "Check for reuse" : {
+
+    },
+    "check for reused passwords" : {
+
+    },
+    "Check for reused passwords" : {
+
+    },
+    "Check the addresses. One of them is not a full email address." : {
+
+    },
+    "Checked for reused passwords" : {
+
+    },
+    "Choose" : {
+
+    },
+    "Choose a .sunsetvault file. You see what is inside before anything changes." : {
+
+    },
+    "Choose a password for this backup. Use one you don't use anywhere else, with at least %lld characters." : {
+
+    },
+    "Choose a stronger password" : {
+
+    },
+    "Choose file" : {
+
+    },
+    "Choose the email you moved %@ to" : {
+
+    },
+    "Choose where to save" : {
+
+    },
+    "Clear filters" : {
+
+    },
+    "Clear search" : {
+
+    },
+    "Clear search and filters" : {
+
+    },
+    "Close" : {
+
+    },
+    "Closed" : {
+
+    },
+    "Compromised" : {
+
+    },
+    "Continue" : {
+
+    },
+    "Copied. The clipboard is cleared in 30 seconds" : {
+
+    },
+    "Copy" : {
+
+    },
+    "Copy password" : {
+
+    },
+    "Copy password for %@" : {
+
+    },
+    "copy the password for %@" : {
+
+    },
+    "Costs per month" : {
+
+    },
+    "Costs per year" : {
+
+    },
+    "Currencies are shown apart, because the app has no internet access to look up exchange rates." : {
+
+    },
+    "Currency" : {
+
+    },
+    "Dad" : {
+
+    },
+    "Dark" : {
+
+    },
+    "Delete" : {
+
+    },
+    "DELETE" : {
+
+    },
+    "Delete %@" : {
+
+    },
+    "Delete after import" : {
+
+    },
+    "Delete all data" : {
+
+    },
+    "Delete all data?" : {
+
+    },
+    "delete all your data" : {
+
+    },
+    "Delete every account, password, subscription and theme in this app." : {
+
+    },
+    "Delete this theme?" : {
+
+    },
+    "Deleted %@" : {
+
+    },
+    "Demo data is mixed in with your own." : {
+
+    },
+    "Demo data removed" : {
+
+    },
+    "Dimming" : {
+
+    },
+    "Don't write passwords here. Notes are not protected as strongly as passwords." : {
+
+    },
+    "Done" : {
+
+    },
+    "Edit" : {
+
+    },
+    "Edit account" : {
+
+    },
+    "Edit subscription" : {
+
+    },
+    "Email" : {
+
+    },
+    "Email address" : {
+
+    },
+    "Email addresses" : {
+
+    },
+    "Email changes" : {
+
+    },
+    "Email code" : {
+
+    },
+    "Email used" : {
+
+    },
+    "Encrypting and checking" : {
+
+    },
+    "Every 3 months" : {
+
+    },
+    "Every 6 months" : {
+
+    },
+    "Everyone" : {
+
+    },
+    "Export" : {
+
+    },
+    "export %lld passwords to a readable file" : {
+
+    },
+    "Export for Passwords" : {
+
+    },
+    "Exported" : {
+
+    },
+    "Exported passwords" : {
+
+    },
+    "Fair" : {
+
+    },
+    "Family" : {
+
+    },
+    "Favorite" : {
+
+    },
+    "Favorites" : {
+
+    },
+    "Filter" : {
+
+    },
+    "Filter accounts" : {
+
+    },
+    "Filtered" : {
+
+    },
+    "Fix first" : {
+
+    },
+    "Fix first: %@. %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Fix first: %1$@. %2$@"
+          }
+        }
+      }
+    },
+    "Fjord Bank" : {
+
+    },
+    "For %@. Change it on the website too, this app can't do that for you." : {
+
+    },
+    "Free trial ends" : {
+
+    },
+    "Free trial ends %@" : {
+
+    },
+    "Games" : {
+
+    },
+    "Glow" : {
+
+    },
+    "Go" : {
+
+    },
+    "Go to %@" : {
+
+    },
+    "Google" : {
+
+    },
+    "Group by email" : {
+
+    },
+    "Hacked around" : {
+
+    },
+    "Handed over" : {
+
+    },
+    "Handover progress" : {
+
+    },
+    "Has a password" : {
+
+    },
+    "Hidden new password" : {
+
+    },
+    "Hidden password" : {
+
+    },
+    "Hide" : {
+
+    },
+    "Hide names and prices in reminders and the menu bar" : {
+
+    },
+    "Hide password" : {
+
+    },
+    "Home" : {
+
+    },
+    "How early" : {
+
+    },
+    "How to cancel" : {
+
+    },
+    "I moved it to" : {
+
+    },
+    "I turned on" : {
+
+    },
+    "Import" : {
+
+    },
+    "Import %lld" : {
+
+    },
+    "Import from Passwords" : {
+
+    },
+    "Importance" : {
+
+    },
+    "Imported" : {
+
+    },
+    "Imported %@" : {
+
+    },
+    "Imported %lld accounts" : {
+
+    },
+    "In a free trial" : {
+
+    },
+    "In Passwords, choose File > Import Passwords from File. Then delete the file and empty the Trash, because it holds readable passwords." : {
+
+    },
+    "It is mine after all" : {
+
+    },
+    "It is off" : {
+
+    },
+    "Label" : {
+
+    },
+    "Label an email as old or compromised in Settings. Accounts that use it will show up here." : {
+
+    },
+    "Label each one. Accounts on an old or compromised email go on your move checklist." : {
+
+    },
+    "Label for this email" : {
+
+    },
+    "Last backup %@" : {
+
+    },
+    "Last changed" : {
+
+    },
+    "Leave your old email behind" : {
+
+    },
+    "Length" : {
+
+    },
+    "Let them choose a new password" : {
+
+    },
+    "Light" : {
+
+    },
+    "Linked account" : {
+
+    },
+    "Lock" : {
+
+    },
+    "Lock it to you" : {
+
+    },
+    "Lock Sunset Vault" : {
+
+    },
+    "Lock when not used for" : {
+
+    },
+    "Locked in your Mac's Keychain. Each one opens only with Touch ID or your Mac password" : {
+
+    },
+    "Locks by itself" : {
+
+    },
+    "Look for Devices, Sessions or Security on the website. This removes anyone still signed in." : {
+
+    },
+    "macOS could not make a safe key. Try again." : {
+
+    },
+    "macOS did not give access to the Keychain. Try again, and choose Always Allow when macOS asks." : {
+
+    },
+    "Made" : {
+
+    },
+    "Made-up accounts to try things out. One button removes them." : {
+
+    },
+    "Main" : {
+
+    },
+    "Main button" : {
+
+    },
+    "Main logins" : {
+
+    },
+    "Make a backup" : {
+
+    },
+    "Make another" : {
+
+    },
+    "Make one for me" : {
+
+    },
+    "Make sure you have it somewhere else." : {
+
+    },
+    "Mark %@ as done" : {
+
+    },
+    "Mark %@ as not done" : {
+
+    },
+    "Mark as active" : {
+
+    },
+    "Mark as cancelled" : {
+
+    },
+    "Match my Mac" : {
+
+    },
+    "Matches your account" : {
+
+    },
+    "Me" : {
+
+    },
+    "Money" : {
+
+    },
+    "Monthly" : {
+
+    },
+    "More for %@" : {
+
+    },
+    "Move checklist" : {
+
+    },
+    "Move progress" : {
+
+    },
+    "Move two-factor to their phone" : {
+
+    },
+    "Moved" : {
+
+    },
+    "Moved one step at a time" : {
+
+    },
+    "My theme" : {
+
+    },
+    "Name" : {
+
+    },
+    "Need attention" : {
+
+    },
+    "New" : {
+
+    },
+    "New account" : {
+
+    },
+    "New or changed since the last export" : {
+
+    },
+    "New password" : {
+
+    },
+    "New subscription" : {
+
+    },
+    "New theme" : {
+
+    },
+    "Next 30 days" : {
+
+    },
+    "Next month" : {
+
+    },
+    "Next renewal" : {
+
+    },
+    "Next renewal on %@" : {
+
+    },
+    "No accounts are on an old email" : {
+
+    },
+    "No accounts match" : {
+
+    },
+    "No accounts use your old email. Add accounts and pick the email each one uses." : {
+
+    },
+    "No backup yet" : {
+
+    },
+    "No email set" : {
+
+    },
+    "No free trials" : {
+
+    },
+    "No password" : {
+
+    },
+    "No password saved" : {
+
+    },
+    "No passwords are used twice" : {
+
+    },
+    "No passwords yet" : {
+
+    },
+    "No renewals coming up" : {
+
+    },
+    "No renewals or trials end in the next 30 days." : {
+
+    },
+    "No username" : {
+
+    },
+    "None" : {
+
+    },
+    "Not done" : {
+
+    },
+    "Not moved yet" : {
+
+    },
+    "Not set" : {
+
+    },
+    "Notes" : {
+
+    },
+    "Nothing here yet. Add an account that belongs to %@ and a handover checklist appears." : {
+
+    },
+    "Nothing is being charged right now" : {
+
+    },
+    "Nothing is sent anywhere. The app has no internet access and collects no statistics." : {
+
+    },
+    "Nothing matches “%@”" : {
+
+    },
+    "Nothing needs fixing right now." : {
+
+    },
+    "Nothing renews this month" : {
+
+    },
+    "Nothing to check yet, so you get full points" : {
+
+    },
+    "Nothing to move" : {
+
+    },
+    "Nothing was imported. %@" : {
+
+    },
+    "Notifications are off for Sunset Vault. Turn them on in System Settings, Notifications, then try again." : {
+
+    },
+    "Numbers" : {
+
+    },
+    "of %lld accounts" : {
+
+    },
+    "Off" : {
+
+    },
+    "OK" : {
+
+    },
+    "Old" : {
+
+    },
+    "Oldest change first" : {
+
+    },
+    "One list of your accounts" : {
+
+    },
+    "One of these is not a full email address." : {
+
+    },
+    "Only on this Mac" : {
+
+    },
+    "Open" : {
+
+    },
+    "Open %@" : {
+
+    },
+    "Open account" : {
+
+    },
+    "Open backup" : {
+
+    },
+    "Open move checklist" : {
+
+    },
+    "Open Passwords" : {
+
+    },
+    "Open settings" : {
+
+    },
+    "open Sunset Vault" : {
+
+    },
+    "Open Sunset Vault" : {
+
+    },
+    "Open Sunset Vault to see which one" : {
+
+    },
+    "Open the account settings on the website, enter your new email and confirm it there." : {
+
+    },
+    "Open website" : {
+
+    },
+    "Other" : {
+
+    },
+    "Paid with" : {
+
+    },
+    "Passkey" : {
+
+    },
+    "Password" : {
+
+    },
+    "Password strength" : {
+
+    },
+    "Passwords" : {
+
+    },
+    "Passwords belong to accounts. Add an account first, or import a file from the Passwords app." : {
+
+    },
+    "Passwords stay in the Keychain" : {
+
+    },
+    "Pause" : {
+
+    },
+    "Paused" : {
+
+    },
+    "Paused, cancelled and trial subscriptions are not counted." : {
+
+    },
+    "Per month by category" : {
+
+    },
+    "Per year" : {
+
+    },
+    "Pick a look" : {
+
+    },
+    "Preview" : {
+
+    },
+    "Previous month" : {
+
+    },
+    "Price" : {
+
+    },
+    "Prompt on a device" : {
+
+    },
+    "protect your new vault" : {
+
+    },
+    "Quick search" : {
+
+    },
+    "Quiet button" : {
+
+    },
+    "Quit Sunset Vault" : {
+
+    },
+    "Remind me before free trials end" : {
+
+    },
+    "Remind me before renewals" : {
+
+    },
+    "Reminders and menu bar" : {
+
+    },
+    "Reminders come at 9 in the morning. They never contain passwords. Open the app now and then so new dates get planned." : {
+
+    },
+    "Remove" : {
+
+    },
+    "Remove demo data" : {
+
+    },
+    "Remove from favorites" : {
+
+    },
+    "Remove old recovery info" : {
+
+    },
+    "Remove the old email and phone numbers, or a hacker could use them to get back in." : {
+
+    },
+    "Remove the saved password for %@?" : {
+
+    },
+    "Remove this email" : {
+
+    },
+    "Removed the password for %@" : {
+
+    },
+    "Renews %@" : {
+
+    },
+    "Replace password" : {
+
+    },
+    "Replace your payment method" : {
+
+    },
+    "Reset" : {
+
+    },
+    "Restore" : {
+
+    },
+    "restore a backup" : {
+
+    },
+    "Restore a backup" : {
+
+    },
+    "Restore a backup to get everything back, or start over with an empty app." : {
+
+    },
+    "Restore from archive" : {
+
+    },
+    "Restored %@" : {
+
+    },
+    "Reused" : {
+
+    },
+    "Safe email" : {
+
+    },
+    "Same password again" : {
+
+    },
+    "Save" : {
+
+    },
+    "Save theme" : {
+
+    },
+    "Save this password to an account" : {
+
+    },
+    "Save to account" : {
+
+    },
+    "Saved %@" : {
+
+    },
+    "Saved the password for %@" : {
+
+    },
+    "School" : {
+
+    },
+    "School and work" : {
+
+    },
+    "Search" : {
+
+    },
+    "Search accounts" : {
+
+    },
+    "Search accounts and actions" : {
+
+    },
+    "Search passwords" : {
+
+    },
+    "Security" : {
+
+    },
+    "Security key" : {
+
+    },
+    "Security score" : {
+
+    },
+    "See details" : {
+
+    },
+    "See how it is counted" : {
+
+    },
+    "See what you pay every month" : {
+
+    },
+    "Service" : {
+
+    },
+    "Set up unlock" : {
+
+    },
+    "Settings" : {
+
+    },
+    "Setup, step %lld of 4" : {
+
+    },
+    "Shops" : {
+
+    },
+    "Show" : {
+
+    },
+    "Show file in Finder" : {
+
+    },
+    "Show password" : {
+
+    },
+    "Show password for %@" : {
+
+    },
+    "Show the next renewal in the menu bar" : {
+
+    },
+    "show the password for %@" : {
+
+    },
+    "Sign out on your devices" : {
+
+    },
+    "Sign out other devices" : {
+
+    },
+    "Sign-in method" : {
+
+    },
+    "Signups" : {
+
+    },
+    "Skip" : {
+
+    },
+    "Skip look-alikes, like 0 and O" : {
+
+    },
+    "Sky color %lld" : {
+
+    },
+    "Sky, top to horizon" : {
+
+    },
+    "Small letters" : {
+
+    },
+    "Social" : {
+
+    },
+    "Something went wrong" : {
+
+    },
+    "Sort" : {
+
+    },
+    "Sort and group accounts" : {
+
+    },
+    "Sort by" : {
+
+    },
+    "Start over" : {
+
+    },
+    "Start with your bank and your main email. Those matter most if someone gets in." : {
+
+    },
+    "Status" : {
+
+    },
+    "Stop reusing this password" : {
+
+    },
+    "Streaming" : {
+
+    },
+    "Strong" : {
+
+    },
+    "Strong and unique passwords" : {
+
+    },
+    "Subscription" : {
+
+    },
+    "Subscriptions" : {
+
+    },
+    "Sun" : {
+
+    },
+    "Sunset Vault" : {
+
+    },
+    "Sunset Vault also locks when your Mac sleeps, when the screen locks and when you quit." : {
+
+    },
+    "Sunset Vault does not sync with Passwords. You can move passwords between them with a CSV file." : {
+
+    },
+    "Sunset Vault is locked" : {
+
+    },
+    "Sunset Vault is locked. Unlock it and try again." : {
+
+    },
+    "Surface tint" : {
+
+    },
+    "Symbols" : {
+
+    },
+    "Text message" : {
+
+    },
+    "That password doesn't open this backup. If you are sure it is right, the file is damaged. Nothing was changed." : {
+
+    },
+    "The app opened the file again and everything matched. Keep a copy outside this Mac, such as on a USB stick." : {
+
+    },
+    "The backup opened, but its contents don't make sense. Nothing was changed." : {
+
+    },
+    "The CSV file holds your passwords as readable text. Anyone who opens it can read them. Don't mail it or put it in a cloud folder, and delete it when you are done." : {
+
+    },
+    "The CSV file still holds readable passwords. Delete it now, then empty the Trash." : {
+
+    },
+    "The file will hold these passwords as readable text. Delete it as soon as you have imported it. Passwords never replaces a password it already has, so change those by hand there." : {
+
+    },
+    "The key for your data is missing from this Mac's Keychain. Restore a backup to get your data back." : {
+
+    },
+    "The Keychain reported a problem (code %lld). Nothing was changed." : {
+
+    },
+    "The password could not be saved. %@" : {
+
+    },
+    "The Passwords app was not found on this Mac." : {
+
+    },
+    "The picture can't be used. Choose a JPEG, PNG or HEIC picture up to 40 MB." : {
+
+    },
+    "The price can't be below zero." : {
+
+    },
+    "The same address is in the list twice." : {
+
+    },
+    "The sun has set on your old email" : {
+
+    },
+    "The sun has set on your old email. All %lld accounts are moved" : {
+
+    },
+    "The two passwords are not the same." : {
+
+    },
+    "The whole app behind this window changes as you edit." : {
+
+    },
+    "Theme" : {
+
+    },
+    "Theme editor" : {
+
+    },
+    "There are no passwords in this file." : {
+
+    },
+    "There is no saved password for this account." : {
+
+    },
+    "There is nothing to export. Demo passwords are never exported." : {
+
+    },
+    "This account is still on your old email." : {
+
+    },
+    "This asks for a second proof when someone signs in, so a stolen password is not enough." : {
+
+    },
+    "This backup was made by a newer version of Sunset Vault. Update the app, then try again." : {
+
+    },
+    "This CSV file is damaged. A quotation mark is missing. Nothing was imported." : {
+
+    },
+    "This deletes every account, password, subscription, email and theme in Sunset Vault on this Mac. It can't be undone. Backup files you saved yourself are not touched." : {
+
+    },
+    "This does not look like a web address." : {
+
+    },
+    "This file has no Username and Password columns, so it is not an export from Passwords." : {
+
+    },
+    "This file is not readable text. Choose the CSV file you exported from Passwords." : {
+
+    },
+    "This file is too large to be a password export. Nothing was imported." : {
+
+    },
+    "This file is too large to be a Sunset Vault backup." : {
+
+    },
+    "This file is too large. A theme can be up to 12 MB." : {
+
+    },
+    "This is not a Sunset Vault backup. Nothing was changed." : {
+
+    },
+    "This is not a Sunset Vault theme, or the file is damaged." : {
+
+    },
+    "This replaces the %lld accounts in the app now. You can bring them back with Undo last restore in Settings." : {
+
+    },
+    "This theme has a color that can't be read." : {
+
+    },
+    "This theme has settings outside the allowed range." : {
+
+    },
+    "This theme was made with a newer version of Sunset Vault." : {
+
+    },
+    "Touch ID or your Mac password" : {
+
+    },
+    "Trial ends" : {
+
+    },
+    "Try another word, or clear the filters." : {
+
+    },
+    "Turn on two-factor" : {
+
+    },
+    "Twice in this file" : {
+
+    },
+    "Two-factor" : {
+
+    },
+    "Two-factor codes stay in Passwords. Sunset Vault only notes that two-factor is on." : {
+
+    },
+    "Two-factor for %@" : {
+
+    },
+    "Two-factor is off" : {
+
+    },
+    "Two-factor off" : {
+
+    },
+    "Type %@ to confirm" : {
+
+    },
+    "Undo" : {
+
+    },
+    "Undo last restore" : {
+
+    },
+    "Unlock" : {
+
+    },
+    "Unlock to see your next renewal" : {
+
+    },
+    "Update" : {
+
+    },
+    "Use %@" : {
+
+    },
+    "Use a new password you have never used before. The Passwords screen can make one." : {
+
+    },
+    "Use a nickname only. Never write a card number here." : {
+
+    },
+    "Use Touch ID or your Mac password" : {
+
+    },
+    "Username" : {
+
+    },
+    "Very strong" : {
+
+    },
+    "Very weak" : {
+
+    },
+    "Watch them sign in on their own device" : {
+
+    },
+    "Weak" : {
+
+    },
+    "Website" : {
+
+    },
+    "Weekly" : {
+
+    },
+    "What to do with %@" : {
+
+    },
+    "Which passwords" : {
+
+    },
+    "Without %lld free trials" : {
+
+    },
+    "Without 1 free trial" : {
+
+    },
+    "Write this password down and keep it somewhere safe. Nobody can open the backup without it, and it can't be reset." : {
+
+    },
+    "Yearly" : {
+
+    },
+    "You can change this later, or make your own theme." : {
+
+    },
+    "You can't undo this. Export the theme first if you want to keep it." : {
+
+    },
+    "You have no backup yet. If this Mac breaks, your data is gone." : {
+
+    },
+    "You use it to open the app, and again each time you show, copy or export a password." : {
+
+    },
+    "Your change could not be saved. %@" : {
+
+    },
+    "Your data" : {
+
+    },
+    "Your data can only be opened on this Mac. A backup is the only way to get it back if the Mac breaks or you get a new one." : {
+
+    },
+    "Your data can't be opened on this Mac" : {
+
+    },
+    "Your data from before the restore is back" : {
+
+    },
+    "Your data was saved by a newer version of Sunset Vault. Open it with that version. Nothing was changed." : {
+
+    },
+    "Your email addresses" : {
+
+    },
+    "Your last backup is more than a month old." : {
+
+    },
+    "Your Mac's security chip locks each one, and opens it only for you." : {
+
+    },
+    "Your saved data could not be read. Nothing was deleted. You can restore a backup." : {
+
+    }
+  },
+  "version" : "1.0"
+}

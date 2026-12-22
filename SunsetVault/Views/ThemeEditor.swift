@@ -55,11 +55,12 @@ struct ThemeEditor: View {
             color(String(localized: "Accent"), $draft.accent)
             color(String(localized: "Sun"), $draft.sun)
             color(String(localized: "Surface tint"), $draft.tint)
-            HStack {
+            VStack(alignment: .leading, spacing: 8) {
                 Text("Sky, top to horizon").font(.system(size: 14))
-                Spacer()
-                ForEach(draft.sky.indices, id: \.self) { i in
-                    ColorPicker("Sky color \(i + 1)", selection: bind($draft.sky[i]), supportsOpacity: false).labelsHidden()
+                HStack {
+                    ForEach(draft.sky.indices, id: \.self) { i in
+                        ColorPicker("Sky color \(i + 1)", selection: bind($draft.sky[i]), supportsOpacity: false).labelsHidden()
+                    }
                 }
             }
             Rectangle().fill(look.hairline).frame(height: 1)

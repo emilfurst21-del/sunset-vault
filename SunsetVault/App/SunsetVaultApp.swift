@@ -88,6 +88,10 @@ struct AppCommands: Commands {
             Button("Restore a backup") { store.transfer = .restore }.disabled(store.phase == .locked && !store.needsRescue)
         }
         CommandMenu("Go") {
+            Button("Quick search") { store.showPalette.toggle() }
+                .keyboardShortcut("k")
+                .disabled(store.phase != .unlocked || store.hasOpenSheet)
+            Divider()
             ForEach(Array(AppSection.allCases.enumerated()), id: \.element) { i, section in
                 Button(section.label) { store.section = section }
                     .keyboardShortcut(KeyEquivalent(Character("\(i + 1)")))

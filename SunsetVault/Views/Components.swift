@@ -37,7 +37,7 @@ struct MainButton: ButtonStyle {
     @Environment(\.isEnabled) private var enabled
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.system(size: 14, weight: .medium))
+            .font(.system(size: 14, weight: .medium)).lineLimit(1).fixedSize()
             .foregroundStyle(look.onAccent)
             .padding(.horizontal, 16).frame(minHeight: 34)
             .background(look.accent, in: .rect(cornerRadius: 9, style: .continuous))
@@ -55,7 +55,7 @@ struct QuietButton: ButtonStyle {
     @State private var hover = false
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.system(size: 14))
+            .font(.system(size: 14)).lineLimit(1)
             .foregroundStyle(danger ? look.bad : look.text)
             .padding(.horizontal, 12).frame(minHeight: 32)
             .background(look.raised.opacity(hover || configuration.isPressed ? 1 : 0.65), in: .rect(cornerRadius: 9, style: .continuous))
@@ -152,10 +152,10 @@ struct PageHeader<Trailing: View>: View {
     var body: some View {
         HStack(alignment: .center, spacing: 12) {
             VStack(alignment: .leading, spacing: 4) {
-                Text(title).font(.heading(30)).foregroundStyle(look.text).accessibilityAddTraits(.isHeader)
+                Text(title).font(.heading(30)).lineLimit(1).minimumScaleFactor(0.7).foregroundStyle(look.text).accessibilityAddTraits(.isHeader)
                 if let detail { Text(detail).font(.system(size: 14)).foregroundStyle(look.secondary) }
             }
-            Spacer(minLength: 16)
+            Spacer(minLength: 8)
             trailing
         }
     }

@@ -322,12 +322,14 @@ final class SecureStore {
 enum Gate {
     #if DEBUG
     static var skipForDemo = false
+    static var refuseForDemo = false
     #endif
 
     /// Shows the system prompt and returns an approval that the Secure Enclave accepts.
     static func approve(_ reason: String) async throws -> LAContext {
         let context = LAContext()
         #if DEBUG
+        if refuseForDemo { throw LAError(.userCancel) }
         if skipForDemo { return context }
         #endif
         try await context.evaluateAccessControl(EnclaveKey.accessControl(), operation: .useKeyKeyExchange, localizedReason: reason)

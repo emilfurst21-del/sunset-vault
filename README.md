@@ -7,7 +7,7 @@
 **A private Mac app for your accounts, passwords and subscriptions.**<br>
 It helps you move everything off an old or hacked email, one account at a time.
 
-[Download](https://github.com/emilfurst21-del/sunset-vault/releases) · [What changed](CHANGELOG.md) · [How it keeps things private](#privacy-and-security)
+[Download](https://github.com/emilfurst21-del/sunset-vault/releases) · [User guide](docs/GUIDE.md) · [Security review](docs/SECURITY.md) · [What changed](CHANGELOG.md)
 
 macOS 27 or later · Native SwiftUI · No internet access · No third-party code
 
@@ -17,8 +17,8 @@ macOS 27 or later · Native SwiftUI · No internet access · No third-party code
 
 The sun on the Home screen is your progress. It sinks as accounts leave your old email, and the city lights come on.
 
-> [!WARNING]
-> **Still being built.** Try it with the built-in demo data, and wait for 1.0 before you trust it with real passwords.
+> [!IMPORTANT]
+> **Make a backup as soon as you add real data** (File > Make a backup). The key can't leave your Mac, so a backup is the only way back if the Mac breaks.
 
 ## What it does
 
@@ -31,6 +31,7 @@ The sun on the Home screen is your progress. It sinks as accounts leave your old
 | **Subscriptions** | Prices, free trials, a chart by category, a renewal calendar, reminders and a menu bar item |
 | **Family** | Mark who an account belongs to and follow a checklist to hand it over |
 | **Backup** | One encrypted file with everything in it, checked as soon as it is made. Restore it on this Mac or a new one |
+| **Quick search** | Press Cmd+K to jump to any account or action |
 | **Themes** | Three built in, plus an editor for your own colors and background picture |
 
 ## Screenshots
@@ -42,6 +43,8 @@ Everything in these pictures is made up.
 | ![Move checklist](docs/images/move.png) | ![Passwords and the generator](docs/images/passwords.png) |
 | **Subscriptions** | **Accounts** |
 | ![Subscriptions with a chart and a renewal calendar](docs/images/subscriptions.png) | ![Account list](docs/images/accounts.png) |
+
+![Quick search over the Home screen](docs/images/quick-search.png)
 
 <details>
 <summary><b>Themes: Miami Sunset in light, Midnight Neon and Clean</b></summary>
@@ -81,7 +84,7 @@ After an update, macOS may ask whether Sunset Vault can use its Keychain item. E
 - **It locks itself** when you are away and when the Mac sleeps.
 - **Copied passwords are cleared** from the clipboard after 30 seconds.
 
-What it can't protect you from: someone who knows your Mac password, or harmful software already running on your Mac. The encryption key can't leave this Mac, so if the Mac breaks and you have no backup, the data is gone.
+The [security review](docs/SECURITY.md) lists what could still go wrong. The short version: it can't protect you from someone who knows your Mac password, or harmful software already running on your Mac. The encryption key can't leave this Mac, so if the Mac breaks and you have no backup, the data is gone.
 
 It does **not** sync with Apple's Passwords app. You can move passwords between the two with a CSV file, which the app warns you about because it holds readable passwords.
 
@@ -93,7 +96,15 @@ It does **not** sync with Apple's Passwords app. You can move passwords between 
 - [x] **0.4** Passwords, generator and strength meter
 - [x] **0.5** Import from and export to Apple's Passwords app
 - [x] **0.6** Encrypted backup and restore
-- [ ] **1.0** Quick search with Cmd+K, ready for Swedish, user guide and security review
+- [x] **1.0** Quick search with Cmd+K, ready for Swedish, user guide and security review
+
+## Add a language
+
+The app is in English and ready for more. For Swedish:
+
+1. Open the project in Xcode and click `Localizable` in `SunsetVault/Resources`.
+2. Choose **Swedish** in the list and fill in the texts.
+3. After changing texts in the code, build once and run `scripts/update-strings.sh` to collect the new ones.
 
 ## Build it yourself
 

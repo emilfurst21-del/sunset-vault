@@ -79,7 +79,8 @@ struct SunsetScene: View, Animatable {
 
     private func clouds(_ g: GraphicsContext, _ w: Double, _ horizon: Double, _ sky: [RGB], _ p: Double) {
         // Each bank is a few flat, tapering streaks lit from below by the sun.
-        for (cx, cy, len, seed) in [(0.30, 0.30, 0.34, 1.0), (0.77, 0.20, 0.30, 2.0), (0.52, 0.52, 0.42, 3.0), (0.12, 0.62, 0.26, 4.0), (0.86, 0.60, 0.24, 5.0)] {
+        for (cx, cy, len, seed) in [(0.56, 0.16, 0.24, 1.0), (0.80, 0.24, 0.30, 2.0), (0.62, 0.50, 0.30, 3.0), (0.16, 0.80, 0.26, 4.0), (0.88, 0.60, 0.24, 5.0)] {
+            // The top left stays clear, because every screen has its headline there.
             var r = Seeded(state: UInt64(seed * 97))
             let light = sky[4].mix(theme.sun, 0.35), shade = sky[2].mix(sky[3], cy)
             for i in 0..<7 {

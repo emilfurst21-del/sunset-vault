@@ -20,9 +20,11 @@ struct HomeView: View {
                     VStack(alignment: .leading, spacing: 0) {
                         headline(insights, moving).frame(height: sceneHeight - 86, alignment: .topLeading)
                         stats(insights)
-                        HStack(alignment: .top, spacing: 16) {
+                        let wide = geo.size.width > 740
+                        let columns = wide ? AnyLayout(HStackLayout(alignment: .top, spacing: 16)) : AnyLayout(VStackLayout(spacing: 16))
+                        columns {
                             FixFirstCard(fixes: insights.fixes).frame(maxWidth: .infinity)
-                            UpcomingCard().frame(width: max(280, (geo.size.width - 64) * 0.40))
+                            UpcomingCard().frame(width: wide ? max(280, (geo.size.width - 64) * 0.40) : nil)
                         }
                         .padding(.top, 16)
                         if store.backupIsDue {
@@ -67,12 +69,12 @@ struct HomeView: View {
         let main = totals.first ?? (currency: "SEK", amount: 0)
         let trials = store.data.subscriptions.filter { $0.status == .active && Billing.isInTrial($0) }
         return HStack(spacing: 0) {
-            Stat(label: String(localized: "Subscriptions per month"), value: Billing.rounded(main.amount / 12, main.currency),
+            Stat(label: String(localized: "Costs per month"), value: Billing.rounded(main.amount / 12, main.currency),
                  detail: totals.count > 1 ? totals.dropFirst().map { "+ " + Billing.rounded($0.amount / 12, $0.currency) }.joined(separator: " ")
-                    : trials.isEmpty ? String(localized: "No free trials running") : trials.count == 1 ? String(localized: "1 free trial not counted") : String(localized: "\(trials.count) free trials not counted"))
+                    : trials.isEmpty ? String(localized: "No free trials") : trials.count == 1 ? String(localized: "Without 1 free trial") : String(localized: "Without \(trials.count) free trials"))
             divider
-            Stat(label: String(localized: "Per year"), value: Billing.rounded(main.amount, main.currency),
-                 detail: String(localized: "Paused and cancelled not counted"))
+            Stat(label: String(localized: "Costs per year"), value: Billing.rounded(main.amount, main.currency),
+                 detail: String(localized: "Active subscriptions"))
             divider
             Stat(label: String(localized: "Need attention"), value: "\(insights.fixes.count)",
                  detail: String(localized: "of \(insights.accounts.count) accounts"))
@@ -196,6 +198,7 @@ struct UpcomingCard: View {
             }
             VStack(spacing: 0) {
                 ForEach(events.prefix(6)) { event in
+                    Button { store.open(event.subscription) } label: {
                     HStack(spacing: 12) {
                         Text(event.date.formatted(.dateTime.day().month(.abbreviated))).font(.system(size: 13)).monospacedDigit()
                             .foregroundStyle(look.muted).frame(width: 52, alignment: .leading)
@@ -205,7 +208,9 @@ struct UpcomingCard: View {
                             .font(.system(size: 13)).monospacedDigit()
                             .foregroundStyle(event.kind == .trialEnd ? look.accentText : look.secondary)
                     }
-                    .frame(height: 36)
+                    .frame(height: 36).contentShape(.rect)
+                    }
+                    .buttonStyle(.plain)
                     .accessibilityElement(children: .combine)
                 }
             }

@@ -5,6 +5,7 @@ struct AccountsView: View {
     @Environment(\.look) private var look
     @State private var query = AccountQuery()
     @FocusState private var searching: Bool
+    @State private var listWidth = 600.0
 
     var body: some View {
         let groups = query.groups(store.data), count = groups.reduce(0) { $0 + $1.accounts.count }
@@ -24,6 +25,7 @@ struct AccountsView: View {
                 } else { list(groups) }
             }
             .padding(.top, 44)
+            .onGeometryChange(for: Double.self) { $0.size.width } action: { listWidth = $0 }
             if let account = store.account(store.selectedAccount) {
                 Rectangle().fill(look.hairline).frame(width: 1)
                 AccountDetail(account: account).frame(width: 320)
@@ -53,12 +55,12 @@ struct AccountsView: View {
                 Toggle("Archived", isOn: $query.archived)
                 if query.hasFilters { Divider(); Button("Clear filters") { query.clearFilters() } }
             } label: { Text(query.hasFilters ? "Filtered" : "Filter") }
-                .menuStyle(.button).buttonStyle(QuietButton()).fixedSize()
+                .menuStyle(.button).buttonStyle(QuietButton()).fixedSize().accessibilityLabel("Filter accounts")
             Menu {
                 Picker("Sort by", selection: $query.sort) { ForEach(AccountSort.allCases) { Text($0.label).tag($0) } }.pickerStyle(.inline)
                 Toggle("Group by email", isOn: $query.groupByEmail)
             } label: { Text("Sort") }
-                .menuStyle(.button).buttonStyle(QuietButton()).fixedSize()
+                .menuStyle(.button).buttonStyle(QuietButton()).fixedSize().accessibilityLabel("Sort and group accounts")
         }
     }
 
@@ -67,7 +69,7 @@ struct AccountsView: View {
             ForEach(groups, id: \.title) { group in
                 Section {
                     ForEach(group.accounts) { account in
-                        AccountRow(account: account, email: store.data.emails.first { $0.id == account.emailID })
+                        AccountRow(account: account, email: store.data.emails.first { $0.id == account.emailID }, narrow: listWidth < 440)
                             .tag(account.id)
                             .listRowSeparator(.hidden)
                             .listRowInsets(EdgeInsets(top: 0, leading: 12, bottom: 0, trailing: 12))
@@ -109,6 +111,7 @@ struct AccountRow: View {
     @Environment(\.look) private var look
     let account: Account
     let email: EmailAddress?
+    var narrow = false
     var body: some View {
         HStack(spacing: 12) {
             Image(systemName: account.category.symbol).font(.system(size: 14)).foregroundStyle(look.muted).frame(width: 20)
@@ -122,10 +125,12 @@ struct AccountRow: View {
             }
             .lineLimit(1)
             Spacer(minLength: 12)
-            if account.owner != .me { Text(account.owner.label).font(.system(size: 13)).foregroundStyle(look.secondary) }
-            Text(account.twoFactor == .off ? String(localized: "Two-factor off") : account.twoFactor.label)
-                .font(.system(size: 13)).foregroundStyle(account.twoFactor == .off ? look.text : look.muted).lineLimit(1)
-                .frame(width: 128, alignment: .trailing)
+            if !narrow {
+                if account.owner != .me { Text(account.owner.label).font(.system(size: 13)).foregroundStyle(look.secondary) }
+                Text(account.twoFactor == .off ? String(localized: "Two-factor off") : account.twoFactor.label)
+                    .font(.system(size: 13)).foregroundStyle(account.twoFactor == .off ? look.text : look.muted).lineLimit(1)
+                    .frame(width: 128, alignment: .trailing)
+            }
         }
         .padding(.horizontal, 12).frame(height: 48)
         .accessibilityElement(children: .combine)

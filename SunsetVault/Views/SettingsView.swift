@@ -132,7 +132,7 @@ struct ThemeTile: View {
                     if !theme.isBuiltIn { Button("Edit", action: edit) }
                     Button("Export", action: export)
                     if !theme.isBuiltIn { Button("Delete", role: .destructive, action: delete) }
-                } label: { Image(systemName: "ellipsis") }
+                } label: { Image(systemName: "ellipsis").accessibilityLabel("More for \(theme.name)") }
                     .menuStyle(.borderlessButton).menuIndicator(.hidden).tint(look.muted).fixedSize().accessibilityLabel("More for \(theme.name)")
             }
         }

@@ -2,6 +2,15 @@
 
 What changed in each version, in plain words.
 
+## 1.0
+
+- Quick search with Cmd+K: jump to any account, subscription, screen or action
+- Every screen now works in a small window
+- Every button and menu on the main screens has a name for VoiceOver
+- Costs on Home open the subscription they belong to
+- All texts collected in one place, ready for a Swedish translation
+- A user guide and a security review
+
 ## 0.6
 
 - Encrypted backups, protected by a password you choose

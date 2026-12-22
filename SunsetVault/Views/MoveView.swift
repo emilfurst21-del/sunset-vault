@@ -123,13 +123,13 @@ struct MoveStepRow: View {
                 if safe.isEmpty { Button("Add a new email in Settings") { store.section = .settings } }
                 if done, let from = account.movingFrom { Divider(); Button("Not moved yet") { edit { $0.emailID = from } } }
             }
-            .menuStyle(.button).buttonStyle(QuietButton()).fixedSize()
+            .menuStyle(.button).buttonStyle(QuietButton()).fixedSize().accessibilityLabel(done ? "Change the email for \(account.service)" : "Choose the email you moved \(account.service) to")
         case .twoFactor:
             Menu(done ? account.twoFactor.label : String(localized: "I turned on")) {
                 ForEach(TwoFactor.allCases.filter { $0 != .off }) { method in Button(method.label) { edit { $0.twoFactor = method } } }
                 if done { Divider(); Button("It is off") { edit { $0.twoFactor = .off } } }
             }
-            .menuStyle(.button).buttonStyle(QuietButton()).fixedSize()
+            .menuStyle(.button).buttonStyle(QuietButton()).fixedSize().accessibilityLabel("Two-factor for \(account.service)")
         default:
             Button(done ? "Undo" : "Done") {
                 edit { a in

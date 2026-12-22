@@ -110,6 +110,7 @@ struct WelcomeView: View {
                     Text("Add demo data").font(.system(size: 14, weight: .medium))
                     Text("Made-up accounts to try things out. One button removes them.").font(.system(size: 13)).foregroundStyle(look.secondary)
                 }
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
             .toggleStyle(.switch)
         }
@@ -127,7 +128,7 @@ struct EmailRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 8) {
-                TextField("name@example.com", text: $email.address).textFieldStyle(.roundedBorder).accessibilityLabel("Email address")
+                TextField("Email address", text: $email.address, prompt: Text(verbatim: "name@example.com")).labelsHidden().textFieldStyle(.roundedBorder).accessibilityLabel("Email address")
                 Picker("Label", selection: $email.label) { ForEach(EmailLabel.allCases) { Text($0.label).tag($0) } }
                     .labelsHidden().frame(width: 130).accessibilityLabel("Label for this email")
                 IconButton(label: String(localized: "Remove this email"), symbol: "minus.circle", action: remove)

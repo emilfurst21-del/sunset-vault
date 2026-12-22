@@ -77,6 +77,9 @@ final class AppStore {
     var editingSubscription: Subscription?
     var editingPassword: PasswordDraft?
     var transfer: Transfer?
+    var selectedSubscription: UUID?
+    var showPalette = false
+    var hasOpenSheet: Bool { editingAccount != nil || editingSubscription != nil || editingPassword != nil || transfer != nil }
     /// Only the next renewal is remembered while locked, for the menu bar.
     private(set) var nextEvent: BillingEvent?
     var toast: Toast?
@@ -160,7 +163,7 @@ final class AppStore {
         undo?.removeAllActions(withTarget: self)
         secure.lock()
         data = VaultData()
-        toast = nil; errorText = nil; selectedAccount = nil; editingAccount = nil; editingSubscription = nil; editingPassword = nil; transfer = nil
+        toast = nil; errorText = nil; selectedAccount = nil; editingAccount = nil; editingSubscription = nil; editingPassword = nil; transfer = nil; selectedSubscription = nil; showPalette = false
         themes.preview = nil
         phase = .locked
     }
@@ -224,6 +227,7 @@ final class AppStore {
 
     func account(_ id: UUID?) -> Account? { data.accounts.first { $0.id == id } }
     func open(_ account: Account) { selectedAccount = account.id; section = .accounts }
+    func open(_ sub: Subscription) { selectedSubscription = sub.id; section = .subscriptions }
 
     @discardableResult
     func save(_ account: Account) -> Bool {

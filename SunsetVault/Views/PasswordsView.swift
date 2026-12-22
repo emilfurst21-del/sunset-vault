@@ -208,7 +208,7 @@ struct GeneratorCard: View {
                         Button(account.service) { store.editingPassword = PasswordDraft(account: account, suggested: password) }
                     }
                 }
-                .menuStyle(.button).buttonStyle(MainButton()).fixedSize().disabled(store.data.accounts.isEmpty)
+                .menuStyle(.button).buttonStyle(MainButton()).fixedSize().disabled(store.data.accounts.isEmpty).accessibilityLabel("Save this password to an account")
             }
         }
         .card()

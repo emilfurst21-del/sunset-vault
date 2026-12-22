@@ -63,7 +63,13 @@ struct PasswordStrength {
 /// "concealed" marker, and disappear after 30 seconds.
 @MainActor
 final class Clipboard {
+    #if DEBUG
+    /// Demo runs must not touch what you have copied.
+    static let demo = NSPasteboard(name: .init("sunset-vault-demo"))
+    static let shared = Clipboard(DemoMode.args.contains("-demo") ? demo : .general)
+    #else
     static let shared = Clipboard()
+    #endif
     private let board: NSPasteboard
     private var mine: Int?
     private var timer: Task<Void, Never>?
