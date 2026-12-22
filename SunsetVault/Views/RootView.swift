@@ -57,6 +57,7 @@ struct MainView: View {
         .sheet(item: .init(get: { store.editingAccount }, set: { store.editingAccount = $0 })) { AccountEditor(draft: $0).environment(\.look, look) }
         .sheet(item: .init(get: { store.editingSubscription }, set: { store.editingSubscription = $0 })) { SubscriptionEditor(draft: $0).environment(\.look, look) }
         .sheet(item: .init(get: { store.editingPassword }, set: { store.editingPassword = $0 })) { PasswordEditor(account: $0.account, typed: $0.suggested ?? "").environment(\.look, look) }
+        .sheet(item: .init(get: { store.transfer }, set: { store.transfer = $0 })) { TransferSheet(transfer: $0).environment(\.look, look) }
         .onAppear { store.undo = undo }
         .onChange(of: undo) { store.undo = undo }
     }

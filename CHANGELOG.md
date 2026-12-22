@@ -2,6 +2,13 @@
 
 What changed in each version, in plain words.
 
+## 0.5
+
+- Import the file you export from Apple's Passwords app, with a preview before anything is saved
+- Finds duplicates and matches passwords to accounts you already have
+- Export new or changed passwords to a file that Passwords can import
+- Warnings about readable passwords, and a reminder to delete the file
+
 ## 0.4
 
 - Passwords: save, show, copy and change, each time with Touch ID or your Mac password

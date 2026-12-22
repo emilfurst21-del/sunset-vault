@@ -17,6 +17,7 @@ struct SettingsView: View {
                 security
                 RemindersCard()
                 EmailsCard()
+                PasswordsAppCard()
                 yourData
             }
             .padding(.horizontal, 24).padding(.top, 44).padding(.bottom, 24)

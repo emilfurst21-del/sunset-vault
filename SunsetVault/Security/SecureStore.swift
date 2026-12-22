@@ -232,10 +232,10 @@ final class SecureStore {
     }
 
     /// The locked form of a password. Used to undo a change without ever opening it.
-    func sealedPassword(_ id: UUID) -> Data? { keyring?.passwords[id] }
-    func setSealed(_ sealed: Data?, for id: UUID) throws {
+    func sealedPasswords(_ ids: [UUID]) -> [UUID: Data?] { Dictionary(ids.map { ($0, keyring?.passwords[$0]) }, uniquingKeysWith: { a, _ in a }) }
+    func setSealed(_ sealed: [UUID: Data?]) throws {
         guard var ring = keyring else { throw VaultError.locked }
-        ring.passwords[id] = sealed
+        for (id, data) in sealed { ring.passwords[id] = data }
         try write(ring)
     }
 

@@ -74,6 +74,7 @@ final class AppStore {
     var editingAccount: Account?
     var editingSubscription: Subscription?
     var editingPassword: PasswordDraft?
+    var transfer: Transfer?
     /// Only the next renewal is remembered while locked, for the menu bar.
     private(set) var nextEvent: BillingEvent?
     var toast: Toast?
@@ -149,7 +150,7 @@ final class AppStore {
         undo?.removeAllActions(withTarget: self)
         secure.lock()
         data = VaultData()
-        toast = nil; errorText = nil; selectedAccount = nil; editingAccount = nil; editingSubscription = nil; editingPassword = nil
+        toast = nil; errorText = nil; selectedAccount = nil; editingAccount = nil; editingSubscription = nil; editingPassword = nil; transfer = nil
         themes.preview = nil
         phase = .locked
     }
@@ -244,9 +245,9 @@ final class AppStore {
     /// Saves a password in the Keychain and only facts about it in the vault. Undo brings the old one back.
     @discardableResult
     func setPassword(_ password: String?, for account: Account) -> Bool {
-        let old = secure.sealedPassword(account.id)
+        let old = secure.sealedPasswords([account.id])
         do {
-            if let password { try secure.setPasswords([account.id: password]) } else { try secure.setSealed(nil, for: account.id) }
+            if let password { try secure.setPasswords([account.id: password]) } else { try secure.setSealed([account.id: nil]) }
         } catch {
             errorText = String(localized: "The password could not be saved. \(error.localizedDescription)")
             return false
@@ -258,18 +259,19 @@ final class AppStore {
             data.accounts[i].passwordStrength = password.map { PasswordStrength($0).level }
             data.accounts[i].passwordReused = false
             data.accounts[i].passwordChanged = .now
+            data.accounts[i].exported = nil
             data.accounts[i].lastChanged = .now
         }
-        guard saved else { try? secure.setSealed(old, for: account.id); return false }
-        registerSealedUndo(old, account.id)
+        guard saved else { try? secure.setSealed(old); return false }
+        registerSealedUndo(old)
         return true
     }
-    private func registerSealedUndo(_ sealed: Data?, _ id: UUID) {
+    private func registerSealedUndo(_ sealed: [UUID: Data?]) {
         undo?.registerUndo(withTarget: self) { store in
             MainActor.assumeIsolated {
-                let now = store.secure.sealedPassword(id)
-                do { try store.secure.setSealed(sealed, for: id) } catch { store.errorText = error.localizedDescription }
-                store.registerSealedUndo(now, id)
+                let now = store.secure.sealedPasswords(Array(sealed.keys))
+                do { try store.secure.setSealed(sealed) } catch { store.errorText = error.localizedDescription }
+                store.registerSealedUndo(now)
             }
         }
     }
@@ -299,6 +301,66 @@ final class AppStore {
             }
             show(Toast(text: shared.isEmpty ? String(localized: "No passwords are used twice") : String(localized: "\(shared.count) accounts share a password")))
         }
+    }
+
+    // MARK: Import and export
+
+    /// Adds or updates the chosen rows in one step, so one undo takes all of it back.
+    func importRows(_ rows: [ImportRow]) -> Bool {
+        let chosen = rows.filter { $0.action != .skip }
+        guard !chosen.isEmpty else { return true }
+        var new = data, passwords: [UUID: String] = [:]
+        let emails = Dictionary(data.emails.map { ($0.address.lowercased(), $0.id) }, uniquingKeysWith: { a, _ in a })
+        for row in chosen {
+            let e = row.entry
+            var account = row.action == .update ? new.accounts.first { $0.id == row.match } ?? Account() : Account()
+            let isNew = !new.accounts.contains { $0.id == account.id }
+            if isNew { account.service = row.service }
+            if account.website.isEmpty { account.website = Account.webURL(e.url) == nil ? "" : e.url }
+            if account.username.isEmpty { account.username = e.username }
+            if account.emailID == nil { account.emailID = emails[e.username.lowercased()] }
+            if account.notes.isEmpty { account.notes = e.notes }
+            if e.hasCodes, account.twoFactor == .off { account.twoFactor = .app }
+            if !e.password.isEmpty {
+                passwords[account.id] = e.password
+                account.hasPassword = true
+                account.passwordStrength = PasswordStrength(e.password).level
+                account.passwordReused = false
+                // The file does not say when it was changed, so the score treats it as old.
+                account.passwordChanged = nil
+                account.exported = .now
+            }
+            account.lastChanged = .now
+            if let i = new.accounts.firstIndex(where: { $0.id == account.id }) { new.accounts[i] = account } else { new.accounts.append(account) }
+        }
+        let old = secure.sealedPasswords(Array(passwords.keys))
+        do { try secure.setPasswords(passwords) } catch {
+            errorText = String(localized: "Nothing was imported. \(error.localizedDescription)")
+            return false
+        }
+        guard change(String(localized: "Imported \(chosen.count) accounts"), toast: true, { $0 = new }) else { try? secure.setSealed(old); return false }
+        registerSealedUndo(old)
+        return true
+    }
+
+    /// Writes readable passwords to a file the user picked, after Touch ID or the Mac password.
+    func exportCSV(_ ids: [UUID], to url: URL) async -> Bool {
+        var done = false
+        await attempt {
+            let approval = try await Gate.approve(String(localized: "export \(ids.count) passwords to a readable file"))
+            let passwords = try secure.passwords(for: ids, approval)
+            let entries = data.accounts.filter { passwords[$0.id] != nil }.map { a in
+                CSVEntry(title: a.service, url: Account.webURL(a.website)?.absoluteString ?? "", username: a.username, password: passwords[a.id]!, notes: a.notes)
+            }
+            try PasswordCSV.write(entries).write(to: url)
+            // Only your own Mac user may read it.
+            try? FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: url.path)
+            change(String(localized: "Exported passwords")) { data in
+                for i in data.accounts.indices where passwords[data.accounts[i].id] != nil { data.accounts[i].exported = .now }
+            }
+            done = true
+        }
+        return done
     }
 
     // MARK: Subscriptions

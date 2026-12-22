@@ -72,7 +72,8 @@ struct AccountsView: View {
                             .listRowSeparator(.hidden)
                             .listRowInsets(EdgeInsets(top: 0, leading: 12, bottom: 0, trailing: 12))
                             .listRowBackground(RoundedRectangle(cornerRadius: 9, style: .continuous)
-                                .fill(store.selectedAccount == account.id ? look.raised : .clear).padding(.horizontal, 12))
+                                .fill(store.selectedAccount == account.id ? look.raised : .clear).padding(.horizontal, 12)
+                                .background(NoSystemHighlight()))
                             .contextMenu { AccountMenu(account: account) }
                     }
                 } header: {
@@ -89,6 +90,19 @@ struct AccountsView: View {
         .listStyle(.plain).scrollContentBackground(.hidden).environment(\.defaultMinListRowHeight, 48)
         .onDeleteCommand { if let a = store.account(store.selectedAccount) { store.delete(a) } }
     }
+}
+
+/// Turns off the square highlight macOS draws behind our rounded one. Keyboard selection still works.
+struct NoSystemHighlight: NSViewRepresentable {
+    final class Finder: NSView {
+        override func viewDidMoveToWindow() {
+            var view = superview
+            while let v = view, !(v is NSTableView) { view = v.superview }
+            (view as? NSTableView)?.selectionHighlightStyle = .none
+        }
+    }
+    func makeNSView(context: Context) -> Finder { Finder() }
+    func updateNSView(_ view: Finder, context: Context) {}
 }
 
 struct AccountRow: View {

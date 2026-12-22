@@ -82,7 +82,7 @@ After an update, macOS may ask whether Sunset Vault can use its Keychain item. E
 
 What it can't protect you from: someone who knows your Mac password, or harmful software already running on your Mac. The encryption key can't leave this Mac, so if the Mac breaks before backups exist, the data is gone.
 
-It does **not** sync with Apple's Passwords app. Import and export through a file is planned for 0.5.
+It does **not** sync with Apple's Passwords app. You can move passwords between the two with a CSV file, which the app warns you about because it holds readable passwords.
 
 ## Roadmap
 
@@ -90,7 +90,7 @@ It does **not** sync with Apple's Passwords app. Import and export through a fil
 - [x] **0.2** Accounts, move checklist and family
 - [x] **0.3** Subscriptions, calendar, reminders and menu bar
 - [x] **0.4** Passwords, generator and strength meter
-- [ ] **0.5** Import from and export to Apple's Passwords app
+- [x] **0.5** Import from and export to Apple's Passwords app
 - [ ] **0.6** Encrypted backup and restore
 - [ ] **1.0** Quick search with Cmd+K, ready for Swedish, user guide and security review
 

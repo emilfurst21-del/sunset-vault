@@ -80,6 +80,10 @@ struct AppCommands: Commands {
                 .keyboardShortcut("n", modifiers: [.command, .shift])
                 .disabled(store.phase != .unlocked)
         }
+        CommandGroup(replacing: .importExport) {
+            Button("Import from Passwords") { store.transfer = .importCSV }.disabled(store.phase != .unlocked)
+            Button("Export for Passwords") { store.transfer = .exportCSV }.disabled(store.phase != .unlocked)
+        }
         CommandMenu("Go") {
             ForEach(Array(AppSection.allCases.enumerated()), id: \.element) { i, section in
                 Button(section.label) { store.section = section }

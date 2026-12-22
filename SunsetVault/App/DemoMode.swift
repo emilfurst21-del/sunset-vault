@@ -36,9 +36,38 @@ enum DemoMode {
                     }
                 }
             }
+            store.themes.selectedID = ThemeSpec.miami.id
+            for appearance in [Appearance.dark, .light] {
+                store.themes.appearance = appearance
+                for (name, show) in extras(store) {
+                    show()
+                    try? await Task.sleep(for: .seconds(0.9))
+                    save(window.attachedSheet ?? window, "Extra-\(appearance.rawValue)-\(name)")
+                    store.transfer = nil; store.editingAccount = nil; store.editingSubscription = nil; store.editingPassword = nil
+                    try? await Task.sleep(for: .seconds(0.5))
+                }
+            }
             exit(0)
         }
     }
+
+    static func extras(_ store: AppStore) -> [(String, () -> Void)] {
+        let account = store.data.accounts[1]
+        return [
+            ("account-detail", { store.open(account) }),
+            ("account-editor", { store.editingAccount = account }),
+            ("subscription-editor", { store.editingSubscription = store.data.subscriptions[0] }),
+            ("password-editor", { store.editingPassword = PasswordDraft(account: account, suggested: "demo-only-1") }),
+            ("import", { store.transfer = .importCSV }),
+            ("import-preview", {
+                let csv = "Title,URL,Username,Password,Notes,OTPAuth\nBook Barn,https://bookbarn.example.com,me@example.com,demo-1,,\n\(account.service),\(account.website),\(account.username),demo-2,,otpauth://demo\nBook Barn,https://bookbarn.example.com,me@example.com,demo-3,,\nTea House,https://teahouse.example.com,signups@example.com,demo-4,,"
+                demoRows = ImportRow.plan((try? PasswordCSV.read(Data(csv.utf8))) ?? [], accounts: store.data.accounts)
+                store.transfer = .importCSV
+            }),
+            ("export", { demoRows = []; store.transfer = .exportCSV }),
+        ]
+    }
+    static var demoRows: [ImportRow] = []
 
     static func save(_ window: NSWindow, _ name: String) {
         guard let view = window.contentView?.superview ?? window.contentView, let rep = view.bitmapImageRepForCachingDisplay(in: view.bounds) else { return }
