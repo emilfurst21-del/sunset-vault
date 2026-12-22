@@ -92,4 +92,22 @@ final class ImportTests: XCTestCase {
         store.setPassword("fake-changed", for: store.account(account.id)!)
         XCTAssertNil(store.account(account.id)?.exported)
     }
+
+    func testExportClosesAnExistingOpenFile() throws {
+        let url = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString + ".csv")
+        defer { try? FileManager.default.removeItem(at: url) }
+        try Data("a much longer old file that must be gone".utf8).write(to: url)
+        try FileManager.default.setAttributes([.posixPermissions: 0o644], ofItemAtPath: url.path)
+        try PasswordCSV.save(Data("new".utf8), to: url)
+        XCTAssertEqual(try Data(contentsOf: url), Data("new".utf8))
+        XCTAssertEqual(try FileManager.default.attributesOfItem(atPath: url.path)[.posixPermissions] as? Int, 0o600)
+    }
+
+    func testLongFilesDoNotFreezeTheApp() {
+        let accounts = (0..<8_000).map { Account(service: "S\($0)", website: "s\($0).example.com", username: "me") }
+        let entries = (0..<8_000).map { CSVEntry(title: "S\($0)", url: "https://s\($0).example.com", username: "me", password: "x") }
+        let start = Date.now
+        XCTAssertEqual(ImportRow.plan(entries, accounts: accounts).filter { $0.note == .fillsIn }.count, 8_000)
+        XCTAssertLessThan(Date.now.timeIntervalSince(start), 5)
+    }
 }

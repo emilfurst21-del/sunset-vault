@@ -50,6 +50,7 @@ struct BackupSheet: View {
                     .font(.system(size: 14)).foregroundStyle(look.secondary).fixedSize(horizontal: false, vertical: true)
                 SecureField("Backup password", text: $password).textFieldStyle(.roundedBorder)
                 StrengthMeter(password: password)
+                if !password.isEmpty, !Backup.accepts(password) { Text("Make it longer. Someone with the file can guess as often as they like.").font(.system(size: 13)).foregroundStyle(look.secondary) }
                 SecureField("Same password again", text: $again).textFieldStyle(.roundedBorder)
                 if !again.isEmpty, again != password { Text("The two passwords are not the same.").font(.system(size: 13)).foregroundStyle(look.bad) }
                 WarningBox(String(localized: "Write this password down and keep it somewhere safe. Nobody can open the backup without it, and it can't be reset."))
@@ -59,7 +60,7 @@ struct BackupSheet: View {
                     Button("Cancel") { dismiss() }.buttonStyle(QuietButton()).keyboardShortcut(.cancelAction).disabled(working)
                     Button("Choose where to save") { Task { await save() } }
                         .buttonStyle(MainButton()).keyboardShortcut(.defaultAction)
-                        .disabled(password.count < Backup.minPassword || PasswordStrength(password).level < 1 || again != password || working)
+                        .disabled(!Backup.accepts(password) || again != password || working)
                 }
                 .padding(.top, 8)
             }

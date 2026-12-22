@@ -81,6 +81,19 @@ enum PasswordCSV {
         }
         return Data((lines.joined(separator: "\n") + "\n").utf8)
     }
+
+    /// Closes the file to other users of this Mac first, and only then writes the passwords.
+    static func save(_ data: Data, to url: URL) throws {
+        let files = FileManager.default, onlyMe: [FileAttributeKey: Any] = [.posixPermissions: 0o600]
+        guard files.createFile(atPath: url.path, contents: nil, attributes: onlyMe) else { throw CocoaError(.fileWriteUnknown) }
+        try? files.setAttributes(onlyMe, ofItemAtPath: url.path)
+        let file = try FileHandle(forWritingTo: url)
+        defer { try? file.close() }
+        do { try file.write(contentsOf: data) } catch {
+            try? files.removeItem(at: url)
+            throw error
+        }
+    }
 }
 
 /// One line of the import preview. Nothing changes until the user confirms.
@@ -97,16 +110,17 @@ struct ImportRow: Identifiable {
 
     static func plan(_ entries: [CSVEntry], accounts: [Account]) -> [ImportRow] {
         var seen: Set<String> = []
+        // Sorted once by site and by name, so a very long file can't freeze the app.
+        let known = accounts.enumerated().map { (index: $0, site: Account.site($1.website), name: $1.service.lowercased()) }
+        let bySite = Dictionary(grouping: known, by: \.site), byName = Dictionary(grouping: known, by: \.name)
         return entries.map { e in
             let site = Account.site(e.url), service = name(e)
             let user = e.username.lowercased()
             let key = "\(site.isEmpty ? service.lowercased() : site)\n\(user)"
             let isTwice = !seen.insert(key).inserted
 
-            let sameSite = accounts.filter { a in
-                let other = Account.site(a.website)
-                return site.isEmpty || other.isEmpty ? a.service.lowercased() == service.lowercased() : other == site
-            }
+            let named = byName[service.lowercased()] ?? []
+            let sameSite = (site.isEmpty ? named : (bySite[site] ?? []) + named.filter(\.site.isEmpty)).sorted { $0.index < $1.index }.map { accounts[$0.index] }
             // An account without a username still matches when it is the only one on that site.
             let match = sameSite.first { $0.username.lowercased() == user } ?? (sameSite.count == 1 && (sameSite[0].username.isEmpty || user.isEmpty) ? sameSite[0] : nil)
 

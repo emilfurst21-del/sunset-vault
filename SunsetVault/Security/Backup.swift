@@ -33,6 +33,8 @@ enum Backup {
     static let headerSize = 4 + 1 + 4 + 32
     static let maxBytes = 100_000_000
     static let minPassword = 10
+    /// A stolen backup can be attacked for years, so weak passwords are refused.
+    static func accepts(_ password: String) -> Bool { password.count >= minPassword && PasswordStrength(password).level >= 2 }
 
     static func seal(_ contents: BackupContents, password: String, rounds: UInt32 = rounds) throws -> Data {
         var salt = Data(count: 32)

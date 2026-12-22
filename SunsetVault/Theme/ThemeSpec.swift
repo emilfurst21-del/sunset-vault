@@ -138,7 +138,7 @@ struct ThemeSpec: Codable, Identifiable, Equatable {
         guard data.count <= 40_000_000, let source = CGImageSourceCreateWithData(data as CFData, nil),
               let info = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any],
               let w = info[kCGImagePropertyPixelWidth] as? Int, let h = info[kCGImagePropertyPixelHeight] as? Int,
-              w > 0, h > 0, w <= 20_000, h <= 20_000,
+              w > 0, h > 0, w <= 20_000, h <= 20_000, w * h <= 120_000_000,
               let image = CGImageSourceCreateThumbnailAtIndex(source, 0, [
                 kCGImageSourceCreateThumbnailFromImageAlways: true, kCGImageSourceCreateThumbnailWithTransform: true,
                 kCGImageSourceThumbnailMaxPixelSize: 2560] as CFDictionary) else { throw ThemeError.badImage }

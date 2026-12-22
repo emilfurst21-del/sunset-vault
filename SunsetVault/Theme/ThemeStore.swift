@@ -28,7 +28,7 @@ final class ThemeStore {
         selectedID = defaults.string(forKey: "theme").flatMap(UUID.init) ?? ThemeSpec.miami.id
         appearance = defaults.string(forKey: "appearance").flatMap(Appearance.init) ?? .system
         let files = (try? FileManager.default.contentsOfDirectory(at: self.folder, includingPropertiesForKeys: nil)) ?? []
-        custom = files.compactMap { try? JSONDecoder().decode(ThemeSpec.self, from: Data(contentsOf: $0)) }.sorted { $0.name < $1.name }
+        custom = files.compactMap { try? JSONDecoder().decode(ThemeSpec.self, from: Data(contentsOf: $0)) }.filter { $0.sky.count == 5 }.sorted { $0.name < $1.name }
     }
 
     var all: [ThemeSpec] { ThemeSpec.builtIn + custom }

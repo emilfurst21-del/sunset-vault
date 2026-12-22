@@ -44,6 +44,15 @@ enum Reminders {
         (try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound])) ?? false
     }
 
+    /// Also takes away reminders that are still showing in Notification Center.
+    static func removeAll() {
+        #if DEBUG
+        if Gate.skipForDemo { return }
+        #endif
+        UNUserNotificationCenter.current().removeAllPendingNotificationRequests()
+        UNUserNotificationCenter.current().removeAllDeliveredNotifications()
+    }
+
     static func schedule(_ reminders: [PlannedReminder], calendar: Calendar = .current) {
         #if DEBUG
         if Gate.skipForDemo { return }

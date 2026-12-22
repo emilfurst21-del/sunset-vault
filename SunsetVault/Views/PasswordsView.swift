@@ -83,7 +83,8 @@ struct PasswordRow: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(account.service).font(.system(size: 14, weight: .medium))
                 if let text = reveal.text {
-                    Text(text).font(.system(size: 13, design: .monospaced)).textSelection(.enabled).foregroundStyle(look.text).lineLimit(2)
+                    // Not selectable: Cmd+C would skip the 30 second clearing. The copy button is the way out.
+                    Text(text).font(.system(size: 13, design: .monospaced)).foregroundStyle(look.text).lineLimit(2)
                 } else { Text(account.username).font(.system(size: 12)).foregroundStyle(look.muted).lineLimit(1) }
             }
             Spacer(minLength: 12)
@@ -116,7 +117,7 @@ struct PasswordField: View {
             Text("Password").font(.system(size: 12)).foregroundStyle(look.muted)
             HStack(spacing: 4) {
                 if account.hasPassword {
-                    Text(reveal.text ?? "••••••••••").font(.system(size: 14, design: reveal.text == nil ? .default : .monospaced)).textSelection(.enabled)
+                    Text(reveal.text ?? "••••••••••").font(.system(size: 14, design: reveal.text == nil ? .default : .monospaced))
                         .accessibilityLabel(reveal.text ?? String(localized: "Hidden password"))
                     Spacer()
                     IconButton(label: reveal.text == nil ? String(localized: "Show password") : String(localized: "Hide password"), symbol: reveal.text == nil ? "eye" : "eye.slash") {
@@ -188,7 +189,7 @@ struct GeneratorCard: View {
             CardTitle(String(localized: "New password"))
             HStack(alignment: .top, spacing: 0) {
                 Text(visible ? password : String(repeating: "•", count: min(password.count, 24)))
-                    .font(.system(size: 15, design: .monospaced)).textSelection(.enabled).frame(maxWidth: .infinity, minHeight: 40, alignment: .leading)
+                    .font(.system(size: 15, design: .monospaced)).frame(maxWidth: .infinity, minHeight: 40, alignment: .leading)
                     .accessibilityLabel(visible ? password : String(localized: "Hidden new password"))
                 IconButton(label: visible ? String(localized: "Hide") : String(localized: "Show"), symbol: visible ? "eye.slash" : "eye") { visible.toggle() }
                 IconButton(label: String(localized: "Make another"), symbol: "arrow.clockwise") { password = recipe.make() }
@@ -230,12 +231,14 @@ struct PasswordEditor: View {
             Text(account.hasPassword ? "Change password" : "Add password").font(.heading(24))
             Text("For \(account.service). Change it on the website too, this app can't do that for you.").font(.system(size: 14)).foregroundStyle(look.secondary)
             HStack(spacing: 4) {
-                Group {
-                    if visible { TextField("New password", text: $typed) } else { SecureField("New password", text: $typed) }
-                }
-                .textFieldStyle(.roundedBorder).font(.system(size: 14, design: visible ? .monospaced : .default)).autocorrectionDisabled()
+                SecureField("New password", text: $typed).textFieldStyle(.roundedBorder).font(.system(size: 14))
                 IconButton(label: visible ? String(localized: "Hide") : String(localized: "Show"), symbol: visible ? "eye.slash" : "eye") { visible.toggle() }
                 IconButton(label: String(localized: "Make one for me"), symbol: "wand.and.rays") { typed = PasswordRecipe().make() }
+            }
+            if visible, !typed.isEmpty {
+                Text(typed).font(.system(size: 15, design: .monospaced)).fixedSize(horizontal: false, vertical: true)
+                    .padding(12).frame(maxWidth: .infinity, alignment: .leading)
+                    .background(look.raised.opacity(0.6), in: .rect(cornerRadius: 9, style: .continuous))
             }
             StrengthMeter(password: typed)
             HStack {

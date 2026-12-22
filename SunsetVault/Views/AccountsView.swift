@@ -245,7 +245,7 @@ struct AccountEditor: View {
                     DatePicker("Last changed", selection: $draft.lastChanged, in: ...Date.now, displayedComponents: .date)
                 }
                 Section {
-                    TextField("Notes", text: $draft.notes, axis: .vertical).lineLimit(3...6)
+                    TextField("Notes", text: $draft.notes, axis: .vertical).lineLimit(3...6).writingToolsBehavior(.disabled)
                     Text("Don't write passwords here. Notes are not protected as strongly as passwords.").font(.system(size: 12)).foregroundStyle(look.muted)
                 }
             }

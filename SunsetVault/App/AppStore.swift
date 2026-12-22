@@ -117,18 +117,17 @@ final class AppStore {
             var fresh = VaultData()
             fresh.emails = emails
             if demo { DemoData.add(to: &fresh) }
-            try secure.create(with: fresh)
+            var fake: [UUID: String] = [:]
             if demo {
-                let fake = DemoData.passwords(for: fresh)
-                try secure.setPasswords(fake)
+                fake = DemoData.passwords(for: fresh)
                 for i in fresh.accounts.indices {
                     guard let password = fake[fresh.accounts[i].id] else { continue }
                     fresh.accounts[i].hasPassword = true
                     fresh.accounts[i].passwordStrength = PasswordStrength(password).level
                     fresh.accounts[i].passwordReused = fake.values.filter { $0 == password }.count > 1
                 }
-                try secure.save(fresh)
             }
+            try secure.create(with: fresh, passwords: fake)
             data = fresh
             unlocked()
         }
@@ -160,6 +159,7 @@ final class AppStore {
     func lock() {
         guard phase == .unlocked else { return }
         cleanUpPasswords()
+        Clipboard.shared.clearIfOurs()
         undo?.removeAllActions(withTarget: self)
         secure.lock()
         data = VaultData()
@@ -366,9 +366,7 @@ final class AppStore {
             let entries = data.accounts.filter { passwords[$0.id] != nil }.map { a in
                 CSVEntry(title: a.service, url: Account.webURL(a.website)?.absoluteString ?? "", username: a.username, password: passwords[a.id]!, notes: a.notes)
             }
-            try PasswordCSV.write(entries).write(to: url)
-            // Only your own Mac user may read it.
-            try? FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: url.path)
+            try PasswordCSV.save(PasswordCSV.write(entries), to: url)
             change(String(localized: "Exported passwords")) { data in
                 for i in data.accounts.indices where passwords[data.accounts[i].id] != nil { data.accounts[i].exported = .now }
             }
@@ -403,10 +401,14 @@ final class AppStore {
     /// Replaces everything with the backup. The old data is kept so it can be brought back.
     func restore(_ contents: BackupContents) async -> Bool {
         var done = false
+        let asked = phase
         await attempt {
+            guard asked != .locked || needsRescue else { throw VaultError.locked }
             _ = try await Gate.approve(String(localized: "restore a backup"))
+            // The app may have locked itself behind the prompt. Going on would replace data without a way back.
+            guard phase == asked else { throw VaultError.locked }
             if phase == .unlocked { try secure.replaceAll(with: contents.vault, passwords: contents.passwords) }
-            else { try secure.createFrom(contents.vault, passwords: contents.passwords) }
+            else { try secure.create(with: contents.vault, passwords: contents.passwords, replacing: true) }
             undo?.removeAllActions(withTarget: self)
             data = contents.vault
             // Themes you already have stay as they are.
@@ -461,7 +463,8 @@ final class AppStore {
             undo?.removeAllActions(withTarget: self)
             data = VaultData()
             nextEvent = nil
-            Reminders.schedule([])
+            Reminders.removeAll()
+            Clipboard.shared.clearIfOurs()
             themes.eraseAll()
             prefs.eraseAll()
             section = .home

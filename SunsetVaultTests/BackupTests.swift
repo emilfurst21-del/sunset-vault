@@ -95,6 +95,48 @@ final class BackupTests: XCTestCase {
         XCTAssertEqual(store.data, before); XCTAssertEqual(try all(store), passwords)
     }
 
+    func testLockingDuringTheRestorePromptChangesNothing() async throws {
+        let store = makeStore(); await store.finishSetup(emails: [], demo: true)
+        let before = store.data, passwords = try all(store)
+        Gate.whileAsking = { store.lock() }
+        let ok = await store.restore(sample())
+        Gate.whileAsking = nil
+        XCTAssertFalse(ok); XCTAssertEqual(store.phase, .locked)
+        await store.unlock()
+        XCTAssertEqual(store.data, before); XCTAssertEqual(try all(store), passwords)
+        store.lock()
+        let locked = await store.restore(sample())
+        XCTAssertFalse(locked, "A healthy locked vault can't be replaced")
+    }
+
+    func testFailedSecondRestoreKeepsTheFirstUndo() async throws {
+        let storage = MemoryStorage(), store = makeStore(storage); await store.finishSetup(emails: [], demo: true)
+        let before = store.data, passwords = try all(store)
+        _ = await store.restore(sample())
+        storage.failNextSave = true
+        let ok = await store.restore(sample())
+        XCTAssertFalse(ok)
+        await store.undoRestore()
+        XCTAssertEqual(store.data, before); XCTAssertEqual(try all(store), passwords)
+    }
+
+    func testFailedRescueKeepsTheOldFileAndKey() async throws {
+        let storage = MemoryStorage(), store = makeStore(storage); await store.finishSetup(emails: [], demo: true)
+        store.lock()
+        let bad = Data("SVLT1garbage".utf8), ring = storage.data
+        try bad.write(to: store.secure.file)
+        await store.unlock()
+        storage.failNextSave = true
+        let ok = await store.restore(sample())
+        XCTAssertFalse(ok); XCTAssertEqual(storage.data, ring); XCTAssertEqual(try Data(contentsOf: store.secure.file), bad)
+        XCTAssertEqual(store.phase, .locked)
+    }
+
+    func testWeakBackupPasswordsAreRefused() {
+        for weak in ["", "short1!", "password123", "aaaaaaaaaaaaaaaa", "1234567890"] { XCTAssertFalse(Backup.accepts(weak), weak) }
+        XCTAssertTrue(Backup.accepts("violet harbor 27 lamps"))
+    }
+
     func testDamagedVaultCanBeRescued() async throws {
         let store = makeStore(); await store.finishSetup(emails: [], demo: true)
         store.lock()

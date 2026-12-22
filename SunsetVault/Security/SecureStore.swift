@@ -115,7 +115,8 @@ struct KeychainStorage: KeyringStorage {
     private var query: [String: Any] {
         [kSecClass as String: kSecClassGenericPassword, kSecAttrService as String: service, kSecAttrAccount as String: "keyring"]
     }
-    func exists() -> Bool { SecItemCopyMatching(query as CFDictionary, nil) == errSecSuccess }
+    /// Only a clear "not found" counts as missing. If macOS refuses to answer, there may be passwords that must not be overwritten.
+    func exists() -> Bool { SecItemCopyMatching(query as CFDictionary, nil) != errSecItemNotFound }
     func load() throws -> Data? {
         var q = query, out: CFTypeRef?
         q[kSecReturnData as String] = true
@@ -175,14 +176,28 @@ final class SecureStore {
     var exists: Bool { FileManager.default.fileExists(atPath: file.path) || storage.exists() }
     var isUnlocked: Bool { vaultKey != nil }
 
-    func create(with data: VaultData = VaultData()) throws {
+    /// Makes a new vault. Existing data is only replaced when the caller says so, and stays as it was if anything fails.
+    /// A replaced vault file is put aside, not deleted.
+    func create(with data: VaultData = VaultData(), passwords: [UUID: String] = [:], replacing: Bool = false) throws {
+        guard replacing || !exists else { throw VaultError.keychain(errSecDuplicateItem) }
         let device = try keys.create()
         let key = SymmetricKey(size: .bits256)
-        let ring = Keyring(deviceKey: device.reference,
+        var ring = Keyring(deviceKey: device.reference,
                            vaultKey: try Sealing.seal(key.withUnsafeBytes { Data($0) }, to: device.publicKey, bound: Self.keyBound))
-        try write(ring)
-        vaultKey = key
-        try save(data)
+        for (id, password) in passwords { ring.passwords[id] = try seal(password, id, ring) }
+        let hadFile = FileManager.default.fileExists(atPath: file.path)
+        let aside = folder.appending(path: "vault-unreadable-\(Int(Date.now.timeIntervalSince1970)).data")
+        if hadFile { try FileManager.default.moveItem(at: file, to: aside) }
+        do {
+            vaultKey = key
+            try save(data)
+            try write(ring)
+        } catch {
+            lock()
+            try? FileManager.default.removeItem(at: file)
+            if hadFile { try? FileManager.default.moveItem(at: aside, to: file) }
+            throw error
+        }
     }
 
     func unlock(_ context: LAContext) throws -> VaultData {
@@ -276,24 +291,18 @@ final class SecureStore {
         ring.passwords = [:]
         for (id, password) in passwords { ring.passwords[id] = try seal(password, id, old) }
         ring.beforeRestore = old.passwords
-        let oldFile = try Data(contentsOf: file)
-        try oldFile.write(to: fileBeforeRestore, options: .atomic)
-        try write(ring)
-        do { try save(data) } catch {
+        let oldFile = try Data(contentsOf: file), olderFile = try? Data(contentsOf: fileBeforeRestore)
+        do {
+            try oldFile.write(to: fileBeforeRestore, options: .atomic)
+            try write(ring)
+            try save(data)
+        } catch {
             try? oldFile.write(to: file, options: .atomic)
-            try write(old)
+            // The file and the passwords from before an earlier restore must keep belonging together.
+            if let olderFile { try? olderFile.write(to: fileBeforeRestore, options: .atomic) }
+            if keyring != old { try write(old) }
             throw error
         }
-    }
-
-    /// Restores on a Mac where nothing can be opened: a new one, or one with damaged data.
-    /// An unreadable vault file is put aside, not deleted.
-    func createFrom(_ data: VaultData, passwords: [UUID: String]) throws {
-        if FileManager.default.fileExists(atPath: file.path) {
-            try FileManager.default.moveItem(at: file, to: folder.appending(path: "vault-unreadable-\(Int(Date.now.timeIntervalSince1970)).data"))
-        }
-        try create(with: data)
-        try setPasswords(passwords)
     }
 
     func undoRestore() throws -> VaultData {
@@ -323,6 +332,8 @@ enum Gate {
     #if DEBUG
     static var skipForDemo = false
     static var refuseForDemo = false
+    /// Lets a test do something while the prompt is "open".
+    static var whileAsking: (@MainActor () -> Void)?
     #endif
 
     /// Shows the system prompt and returns an approval that the Secure Enclave accepts.
@@ -330,7 +341,7 @@ enum Gate {
         let context = LAContext()
         #if DEBUG
         if refuseForDemo { throw LAError(.userCancel) }
-        if skipForDemo { return context }
+        if skipForDemo { await whileAsking?(); return context }
         #endif
         try await context.evaluateAccessControl(EnclaveKey.accessControl(), operation: .useKeyKeyExchange, localizedReason: reason)
         return context

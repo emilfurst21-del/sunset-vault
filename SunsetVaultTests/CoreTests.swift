@@ -26,6 +26,15 @@ final class SecureStoreTests: XCTestCase {
         XCTAssertEqual(try store.unlock(LAContext()), data)
     }
 
+    /// Setting up must never overwrite passwords that are already there.
+    func testCreateRefusesToOverwrite() throws {
+        let a = UUID(); try store.setPasswords([a: "fake-1"])
+        let ring = storage.data
+        try FileManager.default.removeItem(at: store.file)
+        XCTAssertThrowsError(try SecureStore(folder: folder, storage: storage, keys: .test).create())
+        XCTAssertEqual(storage.data, ring)
+    }
+
     func testNothingReadableOnDiskOrInKeychainItem() throws {
         var data = sample()
         data.accounts[0].notes = "FINDME-NOTE"
