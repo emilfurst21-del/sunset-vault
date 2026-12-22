@@ -1,0 +1,215 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {};
+	objectVersion = 77;
+	objects = {
+		5A0000000000000000000001 = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Sunset Vault.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		5A0000000000000000000002 = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = SunsetVaultTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		5A0000000000000000000003 = {isa = PBXFileSystemSynchronizedRootGroup; path = SunsetVault; sourceTree = "<group>"; };
+		5A0000000000000000000004 = {isa = PBXFileSystemSynchronizedRootGroup; path = SunsetVaultTests; sourceTree = "<group>"; };
+		5A0000000000000000000005 = {isa = PBXGroup; children = (5A0000000000000000000003, 5A0000000000000000000004, 5A0000000000000000000006); sourceTree = "<group>"; };
+		5A0000000000000000000006 = {isa = PBXGroup; children = (5A0000000000000000000001, 5A0000000000000000000002); name = Products; sourceTree = "<group>"; };
+		5A0000000000000000000007 = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = ();
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		5A0000000000000000000008 = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = ();
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		5A0000000000000000000009 = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = ();
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		5A000000000000000000000A = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = ();
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		5A000000000000000000000B = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = ();
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		5A000000000000000000000C = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = ();
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		5A000000000000000000000D = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 5A000000000000000000000E;
+			buildPhases = (5A0000000000000000000007, 5A0000000000000000000008, 5A0000000000000000000009);
+			buildRules = ();
+			dependencies = ();
+			fileSystemSynchronizedGroups = (5A0000000000000000000003);
+			name = SunsetVault;
+			productName = SunsetVault;
+			productReference = 5A0000000000000000000001;
+			productType = "com.apple.product-type.application";
+		};
+		5A000000000000000000000F = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 5A0000000000000000000010;
+			buildPhases = (5A000000000000000000000A, 5A000000000000000000000B, 5A000000000000000000000C);
+			buildRules = ();
+			dependencies = (5A0000000000000000000011);
+			fileSystemSynchronizedGroups = (5A0000000000000000000004);
+			name = SunsetVaultTests;
+			productName = SunsetVaultTests;
+			productReference = 5A0000000000000000000002;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		5A0000000000000000000012 = {isa = PBXContainerItemProxy; containerPortal = 5A0000000000000000000013; proxyType = 1; remoteGlobalIDString = 5A000000000000000000000D; remoteInfo = SunsetVault; };
+		5A0000000000000000000011 = {isa = PBXTargetDependency; target = 5A000000000000000000000D; targetProxy = 5A0000000000000000000012; };
+		5A0000000000000000000013 = {
+			isa = PBXProject;
+			attributes = {BuildIndependentTargetsInParallel = 1; LastUpgradeCheck = 2730; TargetAttributes = { 5A000000000000000000000F = {TestTargetID = 5A000000000000000000000D; }; }; };
+			buildConfigurationList = 5A0000000000000000000014;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (en, Base, sv);
+			mainGroup = 5A0000000000000000000005;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 5A0000000000000000000006;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (5A000000000000000000000D, 5A000000000000000000000F);
+		};
+		5A0000000000000000000015 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
+				CURRENT_PROJECT_VERSION = 1;
+				DEAD_CODE_STRIPPING = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MACOSX_DEPLOYMENT_TARGET = 27.0;
+				MARKETING_VERSION = 0.1;
+				SDKROOT = macosx;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_TESTABILITY = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		5A0000000000000000000016 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
+				CURRENT_PROJECT_VERSION = 1;
+				DEAD_CODE_STRIPPING = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MACOSX_DEPLOYMENT_TARGET = 27.0;
+				MARKETING_VERSION = 0.1;
+				SDKROOT = macosx;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_HARDENED_RUNTIME = YES;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+			};
+			name = Release;
+		};
+		5A0000000000000000000017 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = SunsetVault.entitlements;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "Sunset Vault";
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.productivity";
+				INFOPLIST_KEY_NSFaceIDUsageDescription = "Unlock Sunset Vault and show your passwords.";
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/../Frameworks");
+				PRODUCT_BUNDLE_IDENTIFIER = "app.sunsetvault.mac";
+				PRODUCT_NAME = "Sunset Vault";
+				PRODUCT_MODULE_NAME = SunsetVault;
+			};
+			name = Debug;
+		};
+		5A0000000000000000000018 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = SunsetVault.entitlements;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "Sunset Vault";
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.productivity";
+				INFOPLIST_KEY_NSFaceIDUsageDescription = "Unlock Sunset Vault and show your passwords.";
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/../Frameworks");
+				PRODUCT_BUNDLE_IDENTIFIER = "app.sunsetvault.mac";
+				PRODUCT_NAME = "Sunset Vault";
+				PRODUCT_MODULE_NAME = SunsetVault;
+			};
+			name = Release;
+		};
+		5A0000000000000000000019 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = "app.sunsetvault.mac.tests";
+				PRODUCT_NAME = SunsetVaultTests;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Sunset Vault.app/Contents/MacOS/Sunset Vault";
+			};
+			name = Debug;
+		};
+		5A000000000000000000001A /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = "app.sunsetvault.mac.tests";
+				PRODUCT_NAME = SunsetVaultTests;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Sunset Vault.app/Contents/MacOS/Sunset Vault";
+			};
+			name = Release;
+		};
+		5A0000000000000000000014 = {
+			isa = XCConfigurationList;
+			buildConfigurations = (5A0000000000000000000015, 5A0000000000000000000016);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		5A000000000000000000000E = {
+			isa = XCConfigurationList;
+			buildConfigurations = (5A0000000000000000000017, 5A0000000000000000000018);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		5A0000000000000000000010 = {
+			isa = XCConfigurationList;
+			buildConfigurations = (5A0000000000000000000019, 5A000000000000000000001A);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+	};
+	rootObject = 5A0000000000000000000013;
+}

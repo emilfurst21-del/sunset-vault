@@ -1,0 +1,25 @@
+# macOS and Xcode
+.DS_Store
+build/
+DerivedData/
+*.xcuserstate
+xcuserdata/
+*.xcresult
+
+# Built apps and release zips (published as GitHub Releases instead)
+*.app
+*.zip
+dist/
+
+# Never commit private data
+*.csv
+*.sunsetvault
+*.vault
+*.p12
+*.pem
+*.key
+*.cer
+*.mobileprovision
+*.keychain*
+.env*
+secrets/
