@@ -22,7 +22,7 @@ struct SettingsView: View {
                 yourData
             }
             .padding(.horizontal, 24).padding(.top, 44).padding(.bottom, 24)
-            .frame(maxWidth: 820, alignment: .leading).frame(maxWidth: .infinity, alignment: .leading)
+            .frame(maxWidth: 1000, alignment: .leading).frame(maxWidth: .infinity, alignment: .leading).skyStrip()
         }
         .sheet(item: $editing) { ThemeEditor(draft: $0).environment(\.look, look) }
         .sheet(isPresented: $erasing) { EraseSheet().environment(\.look, look) }

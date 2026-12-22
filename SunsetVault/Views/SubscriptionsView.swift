@@ -22,7 +22,7 @@ struct SubscriptionsView: View {
                             RenewalCalendar(subscriptions: subs).frame(width: wide ? 312 : nil)
                         }
                     }
-                    .padding(.horizontal, 24).padding(.top, 44).padding(.bottom, 24)
+                    .padding(.horizontal, 24).padding(.top, 44).padding(.bottom, 24).skyStrip()
                 }
             }
         }
@@ -44,7 +44,7 @@ struct SubscriptionsView: View {
         return VStack(spacing: 0) {
             ForEach(sorted) { sub in
                 SubscriptionRow(sub: sub, isOpen: store.selectedSubscription == sub.id) { store.selectedSubscription = store.selectedSubscription == sub.id ? nil : sub.id }
-                if sub.id != sorted.last?.id { Rectangle().fill(look.hairline).frame(height: 1).padding(.leading, 48) }
+                if sub.id != sorted.last?.id { Rectangle().fill(look.hairline).frame(height: 1).padding(.leading, 58) }
             }
         }
         .card(padding: 0)
@@ -64,7 +64,7 @@ struct SubscriptionRow: View {
         VStack(alignment: .leading, spacing: 0) {
             Button { withAnimation(reduceMotion ? nil : .calm) { toggle() } } label: {
                 HStack(spacing: 12) {
-                    Image(systemName: sub.category.symbol).font(.system(size: 14)).foregroundStyle(look.muted).frame(width: 20)
+                    CategoryTile(category: sub.category)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(sub.service).font(.system(size: 14, weight: .medium)).foregroundStyle(active ? look.text : look.muted)
                         Group {
@@ -265,7 +265,7 @@ struct SubscriptionEditor: View {
                         Text("None").tag(UUID?.none)
                         ForEach(store.data.accounts.sorted { $0.service < $1.service }) { Text($0.service).tag(UUID?.some($0.id)) }
                     }
-                    TextField("How to cancel", text: $draft.howToCancel, axis: .vertical).lineLimit(2...4)
+                    TextField("How to cancel", text: $draft.howToCancel, axis: .vertical).lineLimit(2...4).writingToolsBehavior(.disabled)
                 }
             }
             .formStyle(.grouped).scrollContentBackground(.hidden)

@@ -25,7 +25,7 @@ struct MoveView: View {
                                 Text(finished ? "All \(moving.count) accounts are moved. You can close the old inbox now."
                                      : "\(insights.movedCount) of \(moving.count) accounts moved. Start at the top.").font(.system(size: 15))
                             }
-                            .foregroundStyle(.white).shadow(color: .black.opacity(0.22), radius: 6)
+                            .foregroundStyle(SunsetScene.ink(look.theme, insights.moveProgress, at: 0.45).color)
                             .padding(.leading, 28).padding(.top, 48)
                             .contentTransition(.opacity)
                         }
@@ -71,7 +71,7 @@ struct MoveCard: View {
         VStack(alignment: .leading, spacing: 0) {
             Button { withAnimation(reduceMotion ? nil : .calm) { store.selectedAccount = isOpen ? nil : account.id } } label: {
                 HStack(spacing: 12) {
-                    Image(systemName: account.category.symbol).font(.system(size: 14)).foregroundStyle(look.muted).frame(width: 20)
+                    CategoryTile(category: account.category)
                     Text(account.service).font(.system(size: 14, weight: .medium))
                     Spacer()
                     Text(done == steps.count ? String(localized: "Moved") : String(localized: "\(done) of \(steps.count) steps"))

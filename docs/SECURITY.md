@@ -30,17 +30,21 @@ What protects your data, and what could still go wrong. This was written by the 
 9. **Passwords in memory.** After you show, copy, export or back up a password, traces can stay in the app's memory until macOS reuses it.
 10. **Old copies on purpose.** A deleted password stays, encrypted, until the app locks. After a restore, the old data stays, encrypted, so you can undo it. **Delete all data** removes both.
 11. **Settings and themes are not encrypted.** That covers colors, your background picture, reminder choices and the date of your last backup.
+12. **An older data file can be put back.** Software that can write to your files could swap in an earlier encrypted copy. It can't read it, but the app can't tell that it is old.
+13. **Force-quitting within 30 seconds of copying** leaves the password in the clipboard. Locking or quitting normally clears it.
 
 ### Because there is no paid Apple membership
 
-12. **Apple has not checked the app.** macOS warns about every download. Only open zips from your own Releases page, and protect your GitHub account with two-factor, because whoever controls it could swap a zip.
-13. **macOS asks about the Keychain after each update,** because it can't tie versions together. Only choose Always Allow right after you updated the app yourself.
-14. **The signing certificate** lives in your login Keychain. If it is lost, new versions still work, but macOS asks again.
+14. **Apple has not checked the app.** macOS warns about every download. Only open zips from this project's Releases page. Whoever controls its GitHub account could swap a zip, so building the app yourself is the safest choice.
+15. **macOS asks about the Keychain after each update,** because it can't tie versions together. Only choose Always Allow right after you updated the app yourself.
+16. **The signing certificate** lives in your login Keychain. If it is lost, new versions still work, but macOS asks again.
 
 ## What was tested
 
-Automated tests cover: nothing readable in the data file, the Keychain item or a backup; swapped or damaged data is refused; the real Secure Enclave refuses without approval; wrong backup password, damaged backup and failed restore change nothing; restoring on a "new Mac"; clipboard clearing; password generation; CSV reading with bad, huge and tricky files.
+Automated tests cover: nothing readable in the data file, the Keychain item or a backup; swapped or damaged data is refused; the real Secure Enclave refuses without approval; wrong backup password, damaged backup, failed restore and a lock in the middle of a restore change nothing; setup never overwrites existing data; easy backup passwords are refused; restoring on a "new Mac"; clipboard clearing; password generation; CSV reading with bad, huge and tricky files.
 
 ## Found something?
 
-Don't put real passwords, backups or CSV files in an issue. Describe what happened in words.
+Please report security problems in private: open the **Security** tab of this repository and choose **Report a vulnerability**. If that button is missing, open an issue that says only that you found a security problem, without details.
+
+Never put real passwords, backups or CSV files in a report. Describe what happened in words.

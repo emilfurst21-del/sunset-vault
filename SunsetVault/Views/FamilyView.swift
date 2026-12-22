@@ -7,10 +7,10 @@ struct FamilyView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                PageHeader(title: String(localized: "Family"), detail: String(localized: "Accounts you look after for someone else, and what is left before they take over")) {}
+                PageHeader(title: String(localized: "Family"), detail: String(localized: "Who an account belongs to, and what is left to hand over")) {}
                 ForEach([Owner.dad, .brother]) { person($0) }
             }
-            .padding(.horizontal, 24).padding(.top, 44).padding(.bottom, 24)
+            .padding(.horizontal, 24).padding(.top, 44).padding(.bottom, 24).skyStrip()
         }
     }
 
@@ -51,7 +51,7 @@ struct HandoverRow: View {
         VStack(alignment: .leading, spacing: 12) {
             Button { withAnimation(reduceMotion ? nil : .calm) { open.toggle() } } label: {
                 HStack(spacing: 12) {
-                    Image(systemName: account.category.symbol).font(.system(size: 14)).foregroundStyle(look.muted).frame(width: 20)
+                    CategoryTile(category: account.category)
                     Text(account.service).font(.system(size: 14, weight: .medium)).frame(width: 160, alignment: .leading).lineLimit(1)
                     HorizonBar(value: Double(done) / Double(all), label: String(localized: "Handover progress"))
                     Text(done == all ? String(localized: "Handed over") : String(localized: "\(done) of \(all)")).font(.system(size: 13)).monospacedDigit()

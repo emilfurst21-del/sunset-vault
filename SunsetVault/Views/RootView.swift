@@ -194,14 +194,15 @@ struct LockView: View {
     @Environment(\.look) private var look
     @State private var startingOver = false
     var body: some View {
+        let ink = SunsetScene.ink(look.theme, 0.55, at: 0.4).color
         ZStack(alignment: .topLeading) {
             SunsetScene(progress: 0.55, theme: look.theme)
             VStack(alignment: .leading, spacing: 16) {
-                KeyholeMark().fill(.white).frame(width: 36, height: 36).accessibilityHidden(true)
-                Text("Sunset Vault is locked").font(.heading(40)).foregroundStyle(.white)
+                KeyholeMark().fill(ink).frame(width: 36, height: 36).accessibilityHidden(true)
+                Text("Sunset Vault is locked").font(.heading(40)).foregroundStyle(ink)
                 Button("Unlock") { Task { await store.unlock() } }
                     .buttonStyle(MainButton()).keyboardShortcut(.defaultAction)
-                Text("Use Touch ID or your Mac password").font(.system(size: 14)).foregroundStyle(.white.opacity(0.85))
+                Text("Use Touch ID or your Mac password").font(.system(size: 14)).foregroundStyle(ink)
                 if store.needsRescue {
                     VStack(alignment: .leading, spacing: 12) {
                         Text("Your data can't be opened on this Mac").font(.system(size: 14, weight: .medium))

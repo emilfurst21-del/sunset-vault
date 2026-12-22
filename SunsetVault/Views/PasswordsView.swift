@@ -10,6 +10,7 @@ struct PasswordsView: View {
     @Environment(AppStore.self) private var store
     @Environment(\.look) private var look
     @State private var search = ""
+    @FocusState private var searching: Bool
 
     var body: some View {
         let accounts = store.data.accounts.filter { !$0.isArchived && (search.isEmpty || $0.service.localizedStandardContains(search) || $0.username.localizedStandardContains(search)) }
@@ -18,14 +19,14 @@ struct PasswordsView: View {
         GeometryReader { geo in
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
-                    PageHeader(title: String(localized: "Passwords"), detail: String(localized: "Locked in your Mac's Keychain. Each one opens only with Touch ID or your Mac password")) {
+                    PageHeader(title: String(localized: "Passwords"), detail: String(localized: "Each one opens only with Touch ID or your Mac password")) {
                         if saved.count > 1 { Button("Check for reuse") { Task { await store.checkReuse() } }.buttonStyle(QuietButton()) }
                     }
                     let wide = geo.size.width > 820
                     let layout = wide ? AnyLayout(HStackLayout(alignment: .top, spacing: 16)) : AnyLayout(VStackLayout(spacing: 16))
                     layout {
                         VStack(alignment: .leading, spacing: 16) {
-                            if store.data.accounts.count > 8 { TextField("Search", text: $search).textFieldStyle(.roundedBorder).accessibilityLabel("Search passwords") }
+                            if store.data.accounts.count > 8 { SearchField(text: $search, label: String(localized: "Search passwords"), focus: $searching) }
                             if store.data.accounts.isEmpty {
                                 EmptyState(title: String(localized: "No passwords yet"), text: String(localized: "Passwords belong to accounts. Add an account first, or import a file from the Passwords app."),
                                            button: String(localized: "Add account")) { store.editingAccount = Account() }.card()
@@ -40,7 +41,7 @@ struct PasswordsView: View {
                         GeneratorCard().frame(width: wide ? 320 : nil)
                     }
                 }
-                .padding(.horizontal, 24).padding(.top, 44).padding(.bottom, 24)
+                .padding(.horizontal, 24).padding(.top, 44).padding(.bottom, 24).skyStrip()
             }
         }
     }
@@ -49,7 +50,7 @@ struct PasswordsView: View {
         VStack(spacing: 0) {
             ForEach(accounts) { account in
                 PasswordRow(account: account)
-                if account.id != accounts.last?.id { Rectangle().fill(look.hairline).frame(height: 1).padding(.leading, 48) }
+                if account.id != accounts.last?.id { Rectangle().fill(look.hairline).frame(height: 1).padding(.leading, 58) }
             }
         }
         .card(padding: 0)
@@ -79,7 +80,7 @@ struct PasswordRow: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            Image(systemName: account.category.symbol).font(.system(size: 14)).foregroundStyle(look.muted).frame(width: 20)
+            CategoryTile(category: account.category)
             VStack(alignment: .leading, spacing: 2) {
                 Text(account.service).font(.system(size: 14, weight: .medium))
                 if let text = reveal.text {
@@ -102,7 +103,7 @@ struct PasswordRow: View {
                 Button("Add password") { store.editingPassword = PasswordDraft(account: account) }.buttonStyle(QuietButton()).accessibilityLabel("Add password for \(account.service)")
             }
         }
-        .padding(.horizontal, 16).frame(minHeight: 52)
+        .padding(.horizontal, 16).frame(minHeight: 56)
         .onDisappear { reveal.hide() }
     }
 }

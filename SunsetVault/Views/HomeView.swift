@@ -44,23 +44,22 @@ struct HomeView: View {
     }
 
     private func headline(_ insights: Insights, _ moving: [Account]) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text(Date.now.formatted(.dateTime.month(.wide).year())).font(.heading(44))
-                .foregroundStyle(.white).accessibilityAddTraits(.isHeader)
-            Group {
-                if store.data.accounts.isEmpty {
-                    Text("Add your accounts to see what needs moving")
-                } else if moving.isEmpty {
-                    Text("No accounts are on an old email")
-                } else if insights.movedCount == moving.count {
-                    Text("The sun has set on your old email. All \(moving.count) accounts are moved")
-                } else {
-                    Text("\(insights.movedCount) of \(moving.count) accounts moved off your old email")
-                }
-            }
-            .font(.system(size: 16)).foregroundStyle(.white.opacity(0.92))
+        let title: String, detail: String, left = moving.count - insights.movedCount
+        if store.data.accounts.isEmpty {
+            title = String(localized: "Nothing in the vault yet"); detail = String(localized: "Add your accounts to see what needs moving")
+        } else if moving.isEmpty {
+            title = String(localized: "No old emails in use"); detail = String(localized: "None of your accounts are on an old or hacked email")
+        } else if left == 0 {
+            title = String(localized: "The sun has set on your old email"); detail = String(localized: "All \(moving.count) accounts are moved")
+        } else {
+            title = left == 1 ? String(localized: "1 account left to move") : String(localized: "\(left) accounts left to move")
+            detail = String(localized: "\(insights.movedCount) of \(moving.count) are off your old email")
         }
-        .shadow(color: .black.opacity(0.22), radius: 6)
+        return VStack(alignment: .leading, spacing: 8) {
+            Text(title).font(.heading(44)).accessibilityAddTraits(.isHeader)
+            Text(detail).font(.system(size: 16))
+        }
+        .foregroundStyle(SunsetScene.ink(look.theme, insights.moveProgress, at: 0.42).color)
         .padding(.top, 52).padding(.leading, 4)
     }
 
@@ -167,17 +166,18 @@ struct FixFirstCard: View {
                         store.section = fix.kind == .moveEmail ? .move : .accounts
                     } label: {
                         HStack(spacing: 12) {
-                            Image(systemName: fix.account.category.symbol).font(.system(size: 14)).foregroundStyle(look.muted).frame(width: 20)
+                            CategoryTile(category: fix.account.category)
                             Text(fix.account.service).font(.system(size: 14, weight: .medium)).lineLimit(1)
                             Spacer(minLength: 12)
+                            if fix.kind == .moveEmail { StepMarks(done: fix.stepsTotal - fix.stepsLeft, total: fix.stepsTotal) }
                             Text(fix.title).font(.system(size: 13)).foregroundStyle(look.secondary).lineLimit(1)
                             Image(systemName: "chevron.right").font(.system(size: 11)).foregroundStyle(look.muted)
                         }
-                        .frame(height: 36).contentShape(.rect)
+                        .frame(height: 44).contentShape(.rect)
                     }
                     .buttonStyle(.plain)
                     .accessibilityElement(children: .combine)
-                    if fix.id != fixes.prefix(6).last?.id { Rectangle().fill(look.hairline).frame(height: 1).padding(.leading, 32) }
+                    if fix.id != fixes.prefix(6).last?.id { Rectangle().fill(look.hairline).frame(height: 1).padding(.leading, 42) }
                 }
             }
         }

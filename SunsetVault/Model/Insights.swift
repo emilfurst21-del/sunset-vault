@@ -13,6 +13,7 @@ struct Fix: Identifiable {
     let account: Account
     let kind: Kind
     var stepsLeft = 0
+    var stepsTotal = 0
     var id: String { "\(account.id)-\(kind)" }
     var title: String {
         switch kind {
@@ -105,7 +106,7 @@ struct Insights {
     /// One entry per account, its most urgent problem, in the order worth doing them.
     var fixes: [Fix] {
         accounts.compactMap { a -> Fix? in
-            if onUnsafeEmail(a) { return Fix(account: a, kind: .moveEmail, stepsLeft: steps(for: a).filter { !isDone($0, a) }.count) }
+            if onUnsafeEmail(a) { return Fix(account: a, kind: .moveEmail, stepsLeft: steps(for: a).filter { !isDone($0, a) }.count, stepsTotal: steps(for: a).count) }
             if a.category.isImportant && a.twoFactor == .off { return Fix(account: a, kind: .turnOnTwoFactor) }
             if a.passwordReused { return Fix(account: a, kind: .reusedPassword) }
             if isOlderThanHack(a) { return Fix(account: a, kind: .oldPassword) }

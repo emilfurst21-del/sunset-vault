@@ -224,4 +224,12 @@ final class ThemeTests: XCTestCase {
             }
         }
     }
+
+    func testTitlesAreReadableOnEverySky() {
+        for theme in ThemeSpec.builtIn { for step in 0...10 { for strip in [true, false] {
+            let p = strip ? 0 : Double(step) / 10, y = strip ? 0.75 : 0.45, sky = SunsetScene.sky(theme, p, strip: strip), ink = SunsetScene.ink(theme, p, strip: strip, at: y)
+            let behind = strip ? sky[2].mix(sky[3], (0.75 - 0.62) / 0.24) : sky[1].mix(sky[2], (0.45 - 0.32) / 0.30)
+            XCTAssertGreaterThanOrEqual(ink.contrast(behind), 4, "\(theme.name) \(p) \(strip)")
+        } } }
+    }
 }

@@ -7,9 +7,9 @@
 **A private Mac app for your accounts, passwords and subscriptions.**<br>
 It helps you move everything off an old or hacked email, one account at a time.
 
-[Download](https://github.com/emilfurst21-del/sunset-vault/releases) · [User guide](docs/GUIDE.md) · [Security review](docs/SECURITY.md) · [What changed](CHANGELOG.md)
+[Download](https://github.com/emilfurst21-del/sunset-vault/releases) · [User guide](docs/GUIDE.md) · [Security review](docs/SECURITY.md) · [What changed](CHANGELOG.md) · [Contribute](CONTRIBUTING.md)
 
-macOS 27 or later · Native SwiftUI · No internet access · No third-party code
+macOS 27 or later · Native SwiftUI · No internet access · No third-party code · MIT license
 
 </div>
 
@@ -84,7 +84,7 @@ After an update, macOS may ask whether Sunset Vault can use its Keychain item. E
 - **It locks itself** when you are away and when the Mac sleeps.
 - **Copied passwords are cleared** from the clipboard after 30 seconds.
 
-The [security review](docs/SECURITY.md) lists what could still go wrong. The short version: it can't protect you from someone who knows your Mac password, or harmful software already running on your Mac. The encryption key can't leave this Mac, so if the Mac breaks and you have no backup, the data is gone.
+The app was built with an AI assistant, and **no independent security expert has checked it**. The [security review](docs/SECURITY.md) lists what could still go wrong. The short version: it can't protect you from someone who knows your Mac password, or harmful software already running on your Mac. The encryption key can't leave this Mac, so if the Mac breaks and you have no backup, the data is gone.
 
 It does **not** sync with Apple's Passwords app. You can move passwords between the two with a CSV file, which the app warns you about because it holds readable passwords.
 
@@ -97,6 +97,7 @@ It does **not** sync with Apple's Passwords app. You can move passwords between 
 - [x] **0.5** Import from and export to Apple's Passwords app
 - [x] **0.6** Encrypted backup and restore
 - [x] **1.0** Quick search with Cmd+K, ready for Swedish, user guide and security review
+- [x] **1.1** Security fixes, a redrawn sunset and calmer screens, open source
 
 ## Add a language
 
@@ -116,7 +117,7 @@ cd sunset-vault
 open SunsetVault.xcodeproj
 ```
 
-Press **Cmd+R** to run and **Cmd+U** to run the tests.
+Press **Cmd+R** to run and **Cmd+U** to run the tests. [CONTRIBUTING.md](CONTRIBUTING.md) has the rules and the setup.
 
 <details>
 <summary><b>Where things are</b></summary>
@@ -132,6 +133,6 @@ Press **Cmd+R** to run and **Cmd+U** to run the tests.
 
 </details>
 
----
+## License
 
-All artwork is original and drawn in code.
+[MIT](LICENSE). You may use, change and share it, and it comes without any guarantee. All artwork is original and drawn in code.

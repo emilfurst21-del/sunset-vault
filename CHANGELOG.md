@@ -2,6 +2,31 @@
 
 What changed in each version, in plain words.
 
+## 1.1
+
+**Safer**
+
+- A restore that is interrupted because the app locks no longer replaces your data
+- Setup can never overwrite saved passwords when macOS refuses to open the Keychain
+- If a restore fails halfway, the old data and its key are put back
+- A password on screen can no longer be selected and copied past the 30 second clearing
+- Locking the app clears a copied password at once
+- Export files are closed to other users of the Mac before any password is written
+- Backups no longer accept a password that is easy to guess
+- Very long import files and huge theme pictures can't freeze the app
+- Apple's Writing Tools are turned off in notes, so notes stay in the app
+
+**Better looking**
+
+- The sunset is redrawn: softer clouds, fuller palms, a glow around the sun and a city that mirrors in the water
+- Home says what is left to do, and shows the steps done for each account
+- Every screen has a strip of evening sky, and lists are easier to scan
+- Titles are readable on the sky in every built-in theme
+
+**Open source**
+
+- MIT license and a guide for contributors
+
 ## 1.0
 
 - Quick search with Cmd+K: jump to any account, subscription, screen or action

@@ -25,6 +25,7 @@ struct AccountsView: View {
                 } else { list(groups) }
             }
             .padding(.top, 44)
+            .skyStrip()
             .onGeometryChange(for: Double.self) { $0.size.width } action: { listWidth = $0 }
             if let account = store.account(store.selectedAccount) {
                 Rectangle().fill(look.hairline).frame(width: 1)
@@ -36,14 +37,7 @@ struct AccountsView: View {
 
     private var controls: some View {
         HStack(spacing: 8) {
-            HStack(spacing: 8) {
-                Image(systemName: "magnifyingglass").font(.system(size: 13)).foregroundStyle(look.muted)
-                TextField("Search", text: $query.text).textFieldStyle(.plain).font(.system(size: 14)).focused($searching).accessibilityLabel("Search accounts")
-                if !query.text.isEmpty { IconButton(label: String(localized: "Clear search"), symbol: "xmark") { query.text = "" } }
-            }
-            .padding(.leading, 10).frame(height: 32)
-            .background(look.raised.opacity(0.65), in: .rect(cornerRadius: 9, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 9, style: .continuous).strokeBorder(searching ? look.accent : look.hairline, lineWidth: 1))
+            SearchField(text: $query.text, label: String(localized: "Search accounts"), focus: $searching)
 
             Menu {
                 Picker("Category", selection: $query.category) { Text("All categories").tag(Category?.none); ForEach(Category.allCases) { Text($0.label).tag(Category?.some($0)) } }
@@ -89,7 +83,7 @@ struct AccountsView: View {
                 }
             }
         }
-        .listStyle(.plain).scrollContentBackground(.hidden).environment(\.defaultMinListRowHeight, 48)
+        .listStyle(.plain).scrollContentBackground(.hidden).environment(\.defaultMinListRowHeight, 52)
         .onDeleteCommand { if let a = store.account(store.selectedAccount) { store.delete(a) } }
     }
 }
@@ -114,14 +108,16 @@ struct AccountRow: View {
     var narrow = false
     var body: some View {
         HStack(spacing: 12) {
-            Image(systemName: account.category.symbol).font(.system(size: 14)).foregroundStyle(look.muted).frame(width: 20)
+            CategoryTile(category: account.category)
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 6) {
                     Text(account.service).font(.system(size: 14, weight: .medium)).foregroundStyle(look.text)
-                    if account.isFavorite { Image(systemName: "star").font(.system(size: 11)).foregroundStyle(look.accentText).accessibilityLabel("Favorite") }
+                    if account.isFavorite { Image(systemName: "star.fill").font(.system(size: 11)).foregroundStyle(look.accentText).accessibilityLabel("Favorite") }
                 }
-                Text(email?.address ?? account.username).font(.system(size: 12))
-                    .foregroundStyle(email?.label.needsMove == true ? look.accentText : look.muted)
+                HStack(spacing: 6) {
+                    if email?.label.needsMove == true { Circle().fill(look.accentText).frame(width: 6, height: 6).accessibilityLabel(email!.label.label) }
+                    Text(email?.address ?? account.username).font(.system(size: 12)).foregroundStyle(look.muted)
+                }
             }
             .lineLimit(1)
             Spacer(minLength: 12)
@@ -132,7 +128,8 @@ struct AccountRow: View {
                     .frame(width: 128, alignment: .trailing)
             }
         }
-        .padding(.horizontal, 12).frame(height: 48)
+        .padding(.horizontal, 12).frame(height: 52)
+        .overlay(alignment: .bottom) { Rectangle().fill(look.hairline).frame(height: 1).padding(.leading, 54) }
         .accessibilityElement(children: .combine)
     }
 }

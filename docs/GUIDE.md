@@ -36,6 +36,7 @@ Passwords never replaces a password it already has. If you changed one here, cha
 
 **File > Make a backup** saves one encrypted file. Do it now and then, and keep a copy outside your Mac.
 
+- The backup password needs at least 10 characters and must be hard to guess.
 - Write the backup password down. Without it, nobody can open the backup.
 - **Without a backup, your data is gone if the Mac breaks.** The key can't leave this Mac.
 - On a new Mac, click **Restore a backup** on the welcome screen.

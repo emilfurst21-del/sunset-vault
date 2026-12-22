@@ -90,6 +90,9 @@
     "%lld accounts" : {
 
     },
+    "%lld accounts left to move" : {
+
+    },
     "%lld accounts share a password" : {
 
     },
@@ -129,22 +132,22 @@
         }
       }
     },
-    "%lld of %lld accounts moved off your old email" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$lld of %2$lld accounts moved off your old email"
-          }
-        }
-      }
-    },
     "%lld of %lld accounts moved. Start at the top." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "new",
             "value" : "%1$lld of %2$lld accounts moved. Start at the top."
+          }
+        }
+      }
+    },
+    "%lld of %lld are off your old email" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld of %2$lld are off your old email"
           }
         }
       }
@@ -201,6 +204,9 @@
     "1 account" : {
 
     },
+    "1 account left to move" : {
+
+    },
     "1 day before" : {
 
     },
@@ -232,9 +238,6 @@
 
     },
     "Accounts that need work will show up here, most important first." : {
-
-    },
-    "Accounts you look after for someone else, and what is left before they take over" : {
 
     },
     "Accounts, passwords and subscriptions in one place." : {
@@ -298,6 +301,9 @@
 
     },
     "Agree on who will own the account" : {
+
+    },
+    "All %lld accounts are moved" : {
 
     },
     "All %lld accounts are moved. You can close the old inbox now." : {
@@ -567,6 +573,9 @@
     "Done" : {
 
     },
+    "Each one opens only with Touch ID or your Mac password" : {
+
+    },
     "Edit" : {
 
     },
@@ -805,9 +814,6 @@
     "Lock when not used for" : {
 
     },
-    "Locked in your Mac's Keychain. Each one opens only with Touch ID or your Mac password" : {
-
-    },
     "Locks by itself" : {
 
     },
@@ -839,6 +845,9 @@
 
     },
     "Make another" : {
+
+    },
+    "Make it longer. Someone with the file can guess as often as they like." : {
 
     },
     "Make one for me" : {
@@ -931,9 +940,6 @@
     "Next renewal on %@" : {
 
     },
-    "No accounts are on an old email" : {
-
-    },
     "No accounts match" : {
 
     },
@@ -947,6 +953,9 @@
 
     },
     "No free trials" : {
+
+    },
+    "No old emails in use" : {
 
     },
     "No password" : {
@@ -973,6 +982,9 @@
     "None" : {
 
     },
+    "None of your accounts are on an old or hacked email" : {
+
+    },
     "Not done" : {
 
     },
@@ -986,6 +998,9 @@
 
     },
     "Nothing here yet. Add an account that belongs to %@ and a handover checklist appears." : {
+
+    },
+    "Nothing in the vault yet" : {
 
     },
     "Nothing is being charged right now" : {
@@ -1444,9 +1459,6 @@
     "The sun has set on your old email" : {
 
     },
-    "The sun has set on your old email. All %lld accounts are moved" : {
-
-    },
     "The two passwords are not the same." : {
 
     },
@@ -1604,6 +1616,9 @@
 
     },
     "Which passwords" : {
+
+    },
+    "Who an account belongs to, and what is left to hand over" : {
 
     },
     "Without %lld free trials" : {

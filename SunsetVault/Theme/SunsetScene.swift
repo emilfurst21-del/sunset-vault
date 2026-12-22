@@ -5,6 +5,8 @@ import SwiftUI
 struct SunsetScene: View, Animatable {
     var progress: Double
     var theme: ThemeSpec
+    /// The calm strip behind page titles: darker, no palms, and the city keeps to the right.
+    var isStrip = false
     var animatableData: Double {
         get { progress }
         set { progress = newValue }
@@ -19,16 +21,30 @@ struct SunsetScene: View, Animatable {
         }
     }
 
+    private static func night(_ theme: ThemeSpec) -> RGB { theme.sky[0].mix(RGB(r: 0.03, g: 0.02, b: 0.08), 0.55) }
+
+    /// Dusk darkens the top of the sky first and leaves the horizon warm.
+    static func sky(_ theme: ThemeSpec, _ p: Double, strip: Bool) -> [RGB] {
+        theme.sky.enumerated().map { i, c in c.mix(night(theme), max(p * (0.62 - Double(i) * 0.10), strip ? 0.42 : 0)) }
+    }
+    private static let stops = [0, 0.32, 0.62, 0.86, 1]
+
+    /// White or dark text, whichever reads best on the sky at this height (0 is the top, 1 the horizon).
+    static func ink(_ theme: ThemeSpec, _ progress: Double, strip: Bool = false, at y: Double) -> RGB {
+        let sky = sky(theme, min(max(progress, 0), 1), strip: strip), i = max(1, stops.firstIndex { $0 >= y } ?? 4)
+        let behind = sky[i - 1].mix(sky[i], (y - stops[i - 1]) / (stops[i] - stops[i - 1]))
+        let white = RGB(r: 1, g: 1, b: 1), dark = RGB(r: 0.10, g: 0.09, b: 0.14)
+        return behind.contrast(white) >= 4 || behind.contrast(white) >= behind.contrast(dark) ? white : dark
+    }
+
     var body: some View {
         Canvas(rendersAsynchronously: false) { g, size in
             let w = size.width, h = size.height, p = min(max(progress, 0), 1)
             let horizon = h * 0.70
-            let night = theme.sky[0].mix(RGB(r: 0.03, g: 0.02, b: 0.08), 0.55)
-            // Dusk darkens the top of the sky first and leaves the horizon warm.
-            let sky = theme.sky.enumerated().map { i, c in c.mix(night, p * (0.62 - Double(i) * 0.10)) }
+            let night = Self.night(theme), sky = Self.sky(theme, p, strip: isStrip)
 
             g.fill(Path(CGRect(x: 0, y: 0, width: w, height: horizon + 1)), with: .linearGradient(
-                Gradient(stops: zip(sky, [0, 0.32, 0.62, 0.86, 1]).map { .init(color: $0.color, location: $1) }),
+                Gradient(stops: zip(sky, Self.stops).map { .init(color: $0.color, location: $1) }),
                 startPoint: .zero, endPoint: CGPoint(x: 0, y: horizon)))
 
             // Stars
@@ -41,22 +57,37 @@ struct SunsetScene: View, Animatable {
             }
 
             // Sun
-            let radius = min(h * 0.17, 74), sunX = w * 0.60
+            let radius = min(h * 0.17, 74), sunX = w * (isStrip ? 0.67 : 0.60)
             let sunY = horizon - h * 0.30 + p * (h * 0.30 + radius * 1.05)
-            let sunColor = theme.sun.mix(theme.sky[3], p * 0.45)
+            let sunColor = theme.sun.mix(theme.sky[3], p * 0.45).mix(night, isStrip ? 0.18 : 0)
             g.drawLayer { sun in
                 sun.clip(to: Path(CGRect(x: 0, y: 0, width: w, height: horizon)))
+                // Warm air around the sun
+                let air = radius * 3.6
+                sun.fill(Path(ellipseIn: CGRect(x: sunX - air, y: sunY - air, width: air * 2, height: air * 2)), with: .radialGradient(
+                    Gradient(colors: [sunColor.color.opacity(0.50), sunColor.color.opacity(0.14), sunColor.color.opacity(0)]),
+                    center: CGPoint(x: sunX, y: sunY), startRadius: radius * 0.9, endRadius: air))
                 sun.fill(Path(ellipseIn: CGRect(x: sunX - radius, y: sunY - radius, width: radius * 2, height: radius * 2)), with: .color(sunColor.color))
             }
 
             clouds(g, w, horizon, sky, p)
-            skyline(g, w, horizon, h * 0.15, seed: 5, color: sky[4].mix(sky[1], 0.55).mix(night, p * 0.4), lights: 0, from: 0.30, to: 1.02)
-            skyline(g, w, horizon, h * 0.24, seed: 23, color: sky[1].mix(night, 0.55), lights: p, from: 0.42, to: 1.02)
+            let start = isStrip ? 0.56 : 0.42, city = sky[1].mix(night, 0.55)
+            skyline(g, w, horizon, h * 0.15, seed: 5, color: sky[4].mix(sky[1], 0.55).mix(night, p * 0.4), lights: 0, from: start - 0.12, to: 1.02)
+            skyline(g, w, horizon, h * 0.24, seed: 23, color: city, lights: p, from: start, to: 1.02)
 
             // Water, mirroring the sky
             let water = CGRect(x: 0, y: horizon, width: w, height: h - horizon)
-            g.fill(Path(water), with: .linearGradient(Gradient(colors: [sky[3].mix(night, 0.38).color, sky[1].mix(night, 0.55).color]),
+            g.fill(Path(water), with: .linearGradient(Gradient(colors: [sky[4].mix(sky[2], 0.45).mix(night, 0.12).color, sky[2].mix(night, 0.40).color, sky[1].mix(night, 0.60).color]),
                                                       startPoint: CGPoint(x: 0, y: horizon), endPoint: CGPoint(x: 0, y: h)))
+            // The city standing on its head in the water
+            g.drawLayer { mirror in
+                mirror.clip(to: Path(water))
+                mirror.addFilter(.blur(radius: 1.5))
+                mirror.opacity = 0.42
+                mirror.translateBy(x: 0, y: horizon * 1.55)
+                mirror.scaleBy(x: 1, y: -0.55)
+                skyline(mirror, w, horizon, h * 0.24, seed: 23, color: city, lights: 0, from: start, to: 1.02)
+            }
             var r = Seeded(state: 77)
             for i in 0..<46 {
                 let depth = pow(Double(i) / 46, 1.25), y = horizon + 3 + depth * (h - horizon)
@@ -70,6 +101,7 @@ struct SunsetScene: View, Animatable {
                 g.fill(Path(CGRect(x: r.next(-0.05...1) * w, y: y, width: len, height: 1)), with: .color(sky[4].color.opacity(0.16)))
             }
 
+            if isStrip { return }
             let ink = night.mix(RGB(r: 0.02, g: 0.01, b: 0.05), 0.5).color
             palm(g, base: CGPoint(x: w * 0.955, y: h * 1.05), crown: CGPoint(x: w * 0.905, y: h * 0.27), size: h * 0.40, ink: ink, seed: 3)
             palm(g, base: CGPoint(x: w * 0.985, y: h * 1.05), crown: CGPoint(x: w * 1.0, y: h * 0.47), size: h * 0.31, ink: ink, seed: 9)
@@ -78,19 +110,25 @@ struct SunsetScene: View, Animatable {
     }
 
     private func clouds(_ g: GraphicsContext, _ w: Double, _ horizon: Double, _ sky: [RGB], _ p: Double) {
-        // Each bank is a few flat, tapering streaks lit from below by the sun.
-        for (cx, cy, len, seed) in [(0.56, 0.16, 0.24, 1.0), (0.80, 0.24, 0.30, 2.0), (0.62, 0.50, 0.30, 3.0), (0.16, 0.80, 0.26, 4.0), (0.88, 0.60, 0.24, 5.0)] {
+        // Each bank is one soft shape with a flat base, lit from below by the sun.
+        for (cx, cy, len, seed) in [(0.57, 0.17, 0.26, 1.0), (0.84, 0.30, 0.30, 2.0), (0.40, 0.70, 0.20, 3.0), (0.13, 0.80, 0.24, 4.0), (0.74, 0.55, 0.22, 5.0)] where !isStrip || cx > 0.5 {
             // The top left stays clear, because every screen has its headline there.
             var r = Seeded(state: UInt64(seed * 97))
-            let light = sky[4].mix(theme.sun, 0.35), shade = sky[2].mix(sky[3], cy)
-            for i in 0..<7 {
-                let t = Double(i) / 6, l = len * w * (1 - abs(t - 0.45) * 1.25) * r.next(0.6...1)
-                let x = cx * w + r.next(-0.07...0.07) * w, y = cy * horizon + (t - 0.5) * horizon * 0.075, thick = horizon * r.next(0.012...0.026)
-                var streak = Path()
-                streak.move(to: CGPoint(x: x - l / 2, y: y))
-                streak.addQuadCurve(to: CGPoint(x: x + l / 2, y: y), control: CGPoint(x: x - l * 0.08, y: y - thick * 2))
-                streak.addQuadCurve(to: CGPoint(x: x - l / 2, y: y), control: CGPoint(x: x + l * 0.1, y: y + thick))
-                g.fill(streak, with: .color(shade.mix(light, t).color.opacity(0.50 - p * 0.24)))
+            let x = cx * w, base = cy * horizon, wide = len * w, tall = min(horizon * 0.085, wide * 0.16)
+            let light = sky[4].mix(theme.sun, 0.30), shade = sky[1].mix(sky[3], 0.35 + cy * 0.5)
+            var bank = Path(ellipseIn: CGRect(x: x - wide / 2, y: base - tall * 0.24, width: wide, height: tall * 0.40))
+            for i in 0..<9 {
+                let t = Double(i) / 4 - 1, hump = wide * r.next(0.13...0.24), up = tall * (1 - t * t * 0.75) * r.next(0.55...1)
+                bank.addEllipse(in: CGRect(x: x + t * wide * 0.34 - hump / 2, y: base - up, width: hump, height: up * 1.12))
+            }
+            for side in [-1.0, 1] {
+                let long = wide * r.next(0.24...0.40)
+                bank.addEllipse(in: CGRect(x: x + side * wide * 0.36 - long / 2, y: base + tall * r.next(0.16...0.42), width: long, height: tall * 0.10))
+            }
+            g.drawLayer { cloud in
+                cloud.addFilter(.blur(radius: max(0.6, tall * 0.055)))
+                cloud.fill(bank, with: .linearGradient(Gradient(colors: [shade.color.opacity(0.30), shade.mix(light, 0.45).color.opacity(0.70), light.color.opacity(0.78)]),
+                                                       startPoint: CGPoint(x: 0, y: base - tall), endPoint: CGPoint(x: 0, y: base + tall * 0.25)))
             }
         }
     }
@@ -139,11 +177,12 @@ struct SunsetScene: View, Animatable {
         g.fill(trunk, with: .color(ink))
 
         var r = Seeded(state: seed)
-        for angle in [-172.0, -150, -124, -98, -72, -44, -18, 8, 188] {
-            let a = (angle + r.next(-7...7)) * .pi / 180, len = size * r.next(0.80...1.05)
-            let droop = size * (0.22 + 0.34 * abs(cos(a)))
-            let tip = CGPoint(x: crown.x + cos(a) * len, y: crown.y + sin(a) * len * 0.62 + droop)
-            let mid = CGPoint(x: crown.x + cos(a) * len * 0.52, y: crown.y + sin(a) * len * 0.80 - size * 0.05)
+        for angle in [-176.0, -153, -128, -54, -29, -6, 18, 162] {
+            let a = (angle + r.next(-5...5)) * .pi / 180, flat = abs(cos(a))
+            let len = size * (0.62 + 0.42 * flat) * r.next(0.92...1.06)
+            // Fronds rise from the crown and bend over under their own weight.
+            let tip = CGPoint(x: crown.x + cos(a) * len, y: crown.y + sin(a) * len * 0.45 + size * (0.16 + 0.34 * flat))
+            let mid = CGPoint(x: crown.x + cos(a) * len * 0.50, y: crown.y + sin(a) * len * 0.85 - size * 0.12)
             func at(_ t: Double) -> CGPoint {
                 CGPoint(x: (1 - t) * (1 - t) * crown.x + 2 * t * (1 - t) * mid.x + t * t * tip.x,
                         y: (1 - t) * (1 - t) * crown.y + 2 * t * (1 - t) * mid.y + t * t * tip.y)
@@ -151,22 +190,25 @@ struct SunsetScene: View, Animatable {
             var spine = Path()
             spine.move(to: crown)
             spine.addQuadCurve(to: tip, control: mid)
-            g.stroke(spine, with: .color(ink), style: .init(lineWidth: size * 0.014, lineCap: .round))
-            for i in 2...30 {
-                let t = Double(i) / 30, from = at(t), ahead = at(min(t + 0.02, 1.02))
-                let dir = atan2(ahead.y - from.y, ahead.x - from.x), blade = size * 0.24 * pow(sin(.pi * min(t * 0.86 + 0.12, 1)), 0.7) * r.next(0.8...1.1)
+            g.stroke(spine, with: .color(ink), style: .init(lineWidth: max(1, size * 0.016), lineCap: .round))
+            var leaves = Path()
+            for i in 3...44 {
+                let t = Double(i) / 44, from = at(t), ahead = at(t + 0.02)
+                let dir = atan2(ahead.y - from.y, ahead.x - from.x)
+                let blade = size * 0.21 * pow(sin(.pi * min(t * 0.80 + 0.16, 1)), 0.8) * r.next(0.93...1.05)
                 for side in [-1.0, 1] {
-                    let lean = dir + side * (0.95 - t * 0.35)
-                    // Leaves hang: gravity pulls every tip down a little.
-                    let end = CGPoint(x: from.x + cos(lean) * blade, y: from.y + sin(lean) * blade + blade * 0.34)
-                    var leaf = Path()
-                    let half = size * 0.010
-                    leaf.move(to: CGPoint(x: from.x - cos(dir) * half, y: from.y - sin(dir) * half))
-                    leaf.addLine(to: end)
-                    leaf.addLine(to: CGPoint(x: from.x + cos(dir) * half, y: from.y + sin(dir) * half))
-                    g.fill(leaf, with: .color(ink))
+                    // Leaves point along the frond and hang down at the ends.
+                    let lean = dir + side * (0.80 - t * 0.40), half = size * 0.009
+                    let bend = CGPoint(x: from.x + cos(lean) * blade * 0.60, y: from.y + sin(lean) * blade * 0.60)
+                    let end = CGPoint(x: from.x + cos(lean) * blade * 0.92, y: from.y + sin(lean) * blade * 0.80 + blade * 0.42)
+                    let back = CGPoint(x: from.x - cos(dir) * half, y: from.y - sin(dir) * half), front = CGPoint(x: from.x + cos(dir) * half, y: from.y + sin(dir) * half)
+                    leaves.move(to: back)
+                    leaves.addQuadCurve(to: end, control: CGPoint(x: bend.x - cos(dir) * half, y: bend.y - sin(dir) * half))
+                    leaves.addQuadCurve(to: front, control: CGPoint(x: bend.x + cos(dir) * half, y: bend.y + sin(dir) * half))
+                    leaves.closeSubpath()
                 }
             }
+            g.fill(leaves, with: .color(ink))
         }
     }
 }
