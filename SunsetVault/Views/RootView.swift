@@ -41,6 +41,7 @@ struct MainView: View {
                 case .home: HomeView()
                 case .accounts: AccountsView()
                 case .move: MoveView()
+                case .passwords: PasswordsView()
                 case .subscriptions: SubscriptionsView()
                 case .family: FamilyView()
                 case .settings: SettingsView()
@@ -55,6 +56,7 @@ struct MainView: View {
         .overlay(alignment: .bottom) { ToastView() }
         .sheet(item: .init(get: { store.editingAccount }, set: { store.editingAccount = $0 })) { AccountEditor(draft: $0).environment(\.look, look) }
         .sheet(item: .init(get: { store.editingSubscription }, set: { store.editingSubscription = $0 })) { SubscriptionEditor(draft: $0).environment(\.look, look) }
+        .sheet(item: .init(get: { store.editingPassword }, set: { store.editingPassword = $0 })) { PasswordEditor(account: $0.account, typed: $0.suggested ?? "").environment(\.look, look) }
         .onAppear { store.undo = undo }
         .onChange(of: undo) { store.undo = undo }
     }

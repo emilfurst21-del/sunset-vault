@@ -2,6 +2,13 @@
 
 What changed in each version, in plain words.
 
+## 0.4
+
+- Passwords: save, show, copy and change, each time with Touch ID or your Mac password
+- Password generator with length and character choices, and a strength meter
+- Copied passwords leave the clipboard after 30 seconds
+- A check for passwords used on more than one account
+
 ## 0.3
 
 - Subscriptions with price, billing period, free trials, status and how to cancel

@@ -2,13 +2,14 @@ import LocalAuthentication
 import SwiftUI
 
 enum AppSection: String, CaseIterable, Identifiable {
-    case home, accounts, move, subscriptions, family, settings
+    case home, accounts, move, passwords, subscriptions, family, settings
     var id: String { rawValue }
     var label: String {
         switch self {
         case .home: String(localized: "Home")
         case .accounts: String(localized: "Accounts")
         case .move: String(localized: "Move checklist")
+        case .passwords: String(localized: "Passwords")
         case .subscriptions: String(localized: "Subscriptions")
         case .family: String(localized: "Family")
         case .settings: String(localized: "Settings")
@@ -19,6 +20,7 @@ enum AppSection: String, CaseIterable, Identifiable {
         case .home: "sun.horizon"
         case .accounts: "person.crop.rectangle"
         case .move: "checklist"
+        case .passwords: "key"
         case .subscriptions: "calendar"
         case .family: "person.2"
         case .settings: "gearshape"
@@ -71,6 +73,7 @@ final class AppStore {
     /// The account being added or edited, if the editor is open.
     var editingAccount: Account?
     var editingSubscription: Subscription?
+    var editingPassword: PasswordDraft?
     /// Only the next renewal is remembered while locked, for the menu bar.
     private(set) var nextEvent: BillingEvent?
     var toast: Toast?
@@ -106,6 +109,17 @@ final class AppStore {
             fresh.emails = emails
             if demo { DemoData.add(to: &fresh) }
             try secure.create(with: fresh)
+            if demo {
+                let fake = DemoData.passwords(for: fresh)
+                try secure.setPasswords(fake)
+                for i in fresh.accounts.indices {
+                    guard let password = fake[fresh.accounts[i].id] else { continue }
+                    fresh.accounts[i].hasPassword = true
+                    fresh.accounts[i].passwordStrength = PasswordStrength(password).level
+                    fresh.accounts[i].passwordReused = fake.values.filter { $0 == password }.count > 1
+                }
+                try secure.save(fresh)
+            }
             data = fresh
             unlocked()
         }
@@ -135,7 +149,7 @@ final class AppStore {
         undo?.removeAllActions(withTarget: self)
         secure.lock()
         data = VaultData()
-        toast = nil; errorText = nil; selectedAccount = nil; editingAccount = nil; editingSubscription = nil
+        toast = nil; errorText = nil; selectedAccount = nil; editingAccount = nil; editingSubscription = nil; editingPassword = nil
         themes.preview = nil
         phase = .locked
     }
@@ -223,6 +237,68 @@ final class AppStore {
             for i in data.subscriptions.indices where data.subscriptions[i].accountID == account.id { data.subscriptions[i].accountID = nil }
         }
         if selectedAccount == account.id { selectedAccount = nil }
+    }
+
+    // MARK: Passwords
+
+    /// Saves a password in the Keychain and only facts about it in the vault. Undo brings the old one back.
+    @discardableResult
+    func setPassword(_ password: String?, for account: Account) -> Bool {
+        let old = secure.sealedPassword(account.id)
+        do {
+            if let password { try secure.setPasswords([account.id: password]) } else { try secure.setSealed(nil, for: account.id) }
+        } catch {
+            errorText = String(localized: "The password could not be saved. \(error.localizedDescription)")
+            return false
+        }
+        let name = password == nil ? String(localized: "Removed the password for \(account.service)") : String(localized: "Saved the password for \(account.service)")
+        let saved = change(name, toast: true) { data in
+            guard let i = data.accounts.firstIndex(where: { $0.id == account.id }) else { return }
+            data.accounts[i].hasPassword = password != nil
+            data.accounts[i].passwordStrength = password.map { PasswordStrength($0).level }
+            data.accounts[i].passwordReused = false
+            data.accounts[i].passwordChanged = .now
+            data.accounts[i].lastChanged = .now
+        }
+        guard saved else { try? secure.setSealed(old, for: account.id); return false }
+        registerSealedUndo(old, account.id)
+        return true
+    }
+    private func registerSealedUndo(_ sealed: Data?, _ id: UUID) {
+        undo?.registerUndo(withTarget: self) { store in
+            MainActor.assumeIsolated {
+                let now = store.secure.sealedPassword(id)
+                do { try store.secure.setSealed(sealed, for: id) } catch { store.errorText = error.localizedDescription }
+                store.registerSealedUndo(now, id)
+            }
+        }
+    }
+
+    /// Always asks for Touch ID or the Mac password first.
+    func revealPassword(for account: Account, reason: String) async throws -> String {
+        let approval = try await Gate.approve(reason)
+        guard let password = try secure.passwords(for: [account.id], approval)[account.id] else { throw VaultError.noPassword }
+        return password
+    }
+
+    func copyPassword(for account: Account) async {
+        await attempt {
+            Clipboard.shared.copySecret(try await revealPassword(for: account, reason: String(localized: "copy the password for \(account.service)")))
+            show(Toast(text: String(localized: "Copied. The clipboard is cleared in 30 seconds")))
+        }
+    }
+
+    /// Compares every saved password once, and remembers only which accounts share one.
+    func checkReuse() async {
+        await attempt {
+            let approval = try await Gate.approve(String(localized: "check for reused passwords"))
+            let all = try secure.passwords(for: data.accounts.map(\.id), approval)
+            let shared = Set(Dictionary(grouping: all.keys, by: { all[$0]! }).values.filter { $0.count > 1 }.flatMap { $0 })
+            change(String(localized: "Checked for reused passwords")) { data in
+                for i in data.accounts.indices { data.accounts[i].passwordReused = shared.contains(data.accounts[i].id) }
+            }
+            show(Toast(text: shared.isEmpty ? String(localized: "No passwords are used twice") : String(localized: "\(shared.count) accounts share a password")))
+        }
     }
 
     // MARK: Subscriptions

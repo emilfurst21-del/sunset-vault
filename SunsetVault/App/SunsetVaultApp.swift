@@ -113,6 +113,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         DemoMode.startSnapshotsIfAsked()
         #endif
     }
-    func applicationWillTerminate(_ notification: Notification) { Self.store?.lock() }
+    func applicationWillTerminate(_ notification: Notification) { Clipboard.shared.clearIfOurs(); Self.store?.lock() }
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { false }
 }

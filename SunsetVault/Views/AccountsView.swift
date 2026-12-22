@@ -180,6 +180,7 @@ struct AccountDetail: View {
                 }
                 Field(label: String(localized: "Username"), value: account.username)
                 Field(label: String(localized: "Email"), value: email.map { "\($0.address) (\($0.label.label))" } ?? "", warn: email?.label.needsMove ?? false)
+                if account.signIn == .password || account.hasPassword { PasswordField(account: account) }
                 Field(label: String(localized: "Sign-in method"), value: account.signIn.label)
                 Field(label: String(localized: "Two-factor"), value: account.twoFactor.label, warn: account.twoFactor == .off)
                 Field(label: String(localized: "Category"), value: account.category.label)

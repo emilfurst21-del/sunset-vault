@@ -231,6 +231,14 @@ final class SecureStore {
         try Sealing.seal(Data(password.utf8), to: keys.load(ring.deviceKey).publicKey, bound: Data(id.uuidString.utf8))
     }
 
+    /// The locked form of a password. Used to undo a change without ever opening it.
+    func sealedPassword(_ id: UUID) -> Data? { keyring?.passwords[id] }
+    func setSealed(_ sealed: Data?, for id: UUID) throws {
+        guard var ring = keyring else { throw VaultError.locked }
+        ring.passwords[id] = sealed
+        try write(ring)
+    }
+
     /// Saving needs no Touch ID, because locking only uses the public key.
     func setPasswords(_ new: [UUID: String]) throws {
         guard var ring = keyring else { throw VaultError.locked }

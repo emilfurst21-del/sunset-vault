@@ -50,6 +50,19 @@ enum DemoData {
         data.hasDemoData = true
     }
 
+    /// Fake passwords for the demo accounts, made on the spot. Two of them are shared on purpose.
+    static func passwords(for data: VaultData) -> [UUID: String] {
+        var out: [UUID: String] = [:]
+        for a in data.accounts where a.isDemo && a.signIn == .password {
+            switch a.service {
+            case "Parcel Shop", "Arcade Plus": out[a.id] = "demo-summer-12"
+            case "Nordic Stream": out[a.id] = "demo1234"
+            default: out[a.id] = PasswordRecipe().make()
+            }
+        }
+        return out
+    }
+
     static func remove(from data: inout VaultData) {
         data.accounts.removeAll(where: \.isDemo)
         data.subscriptions.removeAll(where: \.isDemo)
