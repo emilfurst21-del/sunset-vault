@@ -15,6 +15,7 @@ struct SettingsView: View {
                 PageHeader(title: String(localized: "Settings")) {}
                 themes
                 security
+                RemindersCard()
                 EmailsCard()
                 yourData
             }
@@ -133,6 +134,48 @@ struct ThemeTile: View {
                     .menuStyle(.borderlessButton).menuIndicator(.hidden).tint(look.muted).fixedSize().accessibilityLabel("More for \(theme.name)")
             }
         }
+    }
+}
+
+struct RemindersCard: View {
+    @Environment(AppStore.self) private var store
+    @Environment(\.look) private var look
+    var body: some View {
+        @Bindable var prefs = store.prefs
+        VStack(alignment: .leading, spacing: 12) {
+            CardTitle(String(localized: "Reminders and menu bar"))
+            row("Remind me before renewals", $prefs.renewalReminders)
+            row("Remind me before free trials end", $prefs.trialReminders)
+            HStack {
+                Text("How early").font(.system(size: 14))
+                Spacer()
+                Picker("How early", selection: $prefs.reminderDays) {
+                    Text("1 day before").tag(1)
+                    ForEach([2, 3, 7], id: \.self) { Text("\($0) days before").tag($0) }
+                }
+                .labelsHidden().fixedSize()
+            }
+            row("Show the next renewal in the menu bar", $prefs.showInMenuBar)
+            row("Hide names and prices in reminders and the menu bar", $prefs.hideNames)
+            Text("Reminders come at 9 in the morning. They never contain passwords. Open the app now and then so new dates get planned.")
+                .font(.system(size: 13)).foregroundStyle(look.secondary)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .card()
+        .onChange(of: [prefs.renewalReminders, prefs.trialReminders]) { _, new in
+            guard new.contains(true) else { return store.refreshReminders() }
+            Task {
+                if await Reminders.askPermission() { store.refreshReminders() } else {
+                    prefs.renewalReminders = false; prefs.trialReminders = false
+                    store.errorText = String(localized: "Notifications are off for Sunset Vault. Turn them on in System Settings, Notifications, then try again.")
+                }
+            }
+        }
+        .onChange(of: prefs.reminderDays) { store.refreshReminders() }
+        .onChange(of: prefs.hideNames) { store.refreshReminders() }
+    }
+    private func row(_ label: LocalizedStringKey, _ on: Binding<Bool>) -> some View {
+        Toggle(isOn: on) { Text(label).font(.system(size: 14)).frame(maxWidth: .infinity, alignment: .leading) }.toggleStyle(.switch).controlSize(.small)
     }
 }
 

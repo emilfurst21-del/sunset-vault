@@ -2,6 +2,13 @@
 
 What changed in each version, in plain words.
 
+## 0.3
+
+- Subscriptions with price, billing period, free trials, status and how to cancel
+- Totals per month and year, a chart by category and a renewal calendar
+- Reminders before renewals and before free trials end
+- The next renewal in the menu bar, with a switch that hides names and prices
+
 ## 0.2
 
 - Accounts: add, edit, archive and delete with undo, search, filters, sorting and grouping by email

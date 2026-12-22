@@ -24,6 +24,38 @@ struct SunsetVaultApp: App {
         .windowStyle(.hiddenTitleBar)
         .defaultSize(width: 1180, height: 780)
         .commands { AppCommands(store: store) }
+
+        MenuBarExtra(isInserted: .init(get: { store.prefs.showInMenuBar }, set: { store.prefs.showInMenuBar = $0 })) {
+            MenuBarMenu(store: store)
+        } label: { MenuBarLabel(store: store) }
+    }
+}
+
+struct MenuBarLabel: View {
+    let store: AppStore
+    var body: some View {
+        // The menu bar only takes one image or one text, so the date goes next to the sun as a label.
+        if let event = store.nextEvent, !store.prefs.hideNames {
+            Text("\(event.subscription.service), \(event.date.formatted(.dateTime.day().month(.abbreviated)))")
+        } else { Image(systemName: "sun.horizon").accessibilityLabel("Sunset Vault") }
+    }
+}
+
+struct MenuBarMenu: View {
+    let store: AppStore
+    @Environment(\.openWindow) private var openWindow
+    var body: some View {
+        if let event = store.nextEvent {
+            let date = event.date.formatted(.dateTime.day().month(.wide))
+            if store.prefs.hideNames { Text("Next renewal on \(date)") }
+            else if event.kind == .trialEnd { Text("\(event.subscription.service) trial ends on \(date)") }
+            else { Text("\(event.subscription.service) renews on \(date), \(Billing.money(event.subscription.price, event.subscription.currency))") }
+        } else { Text(store.phase == .unlocked ? "No renewals coming up" : "Unlock to see your next renewal") }
+        Divider()
+        Button("Open Sunset Vault") { NSApp.activate(); openWindow(id: "main") }
+        if store.phase == .unlocked { Button("Lock") { store.lock() } }
+        Divider()
+        Button("Quit Sunset Vault") { NSApp.terminate(nil) }
     }
 }
 
@@ -43,6 +75,9 @@ struct AppCommands: Commands {
         CommandGroup(replacing: .newItem) {
             Button("New account") { store.editingAccount = Account() }
                 .keyboardShortcut("n")
+                .disabled(store.phase != .unlocked)
+            Button("New subscription") { store.editingSubscription = Subscription() }
+                .keyboardShortcut("n", modifiers: [.command, .shift])
                 .disabled(store.phase != .unlocked)
         }
         CommandMenu("Go") {

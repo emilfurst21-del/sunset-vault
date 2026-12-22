@@ -2,13 +2,14 @@ import LocalAuthentication
 import SwiftUI
 
 enum AppSection: String, CaseIterable, Identifiable {
-    case home, accounts, move, family, settings
+    case home, accounts, move, subscriptions, family, settings
     var id: String { rawValue }
     var label: String {
         switch self {
         case .home: String(localized: "Home")
         case .accounts: String(localized: "Accounts")
         case .move: String(localized: "Move checklist")
+        case .subscriptions: String(localized: "Subscriptions")
         case .family: String(localized: "Family")
         case .settings: String(localized: "Settings")
         }
@@ -18,6 +19,7 @@ enum AppSection: String, CaseIterable, Identifiable {
         case .home: "sun.horizon"
         case .accounts: "person.crop.rectangle"
         case .move: "checklist"
+        case .subscriptions: "calendar"
         case .family: "person.2"
         case .settings: "gearshape"
         }
@@ -30,13 +32,25 @@ final class Preferences {
     @ObservationIgnored let defaults: UserDefaults
     var autoLockMinutes: Int { didSet { defaults.set(autoLockMinutes, forKey: "autoLockMinutes") } }
 
+    var renewalReminders: Bool { didSet { defaults.set(renewalReminders, forKey: "renewalReminders") } }
+    var trialReminders: Bool { didSet { defaults.set(trialReminders, forKey: "trialReminders") } }
+    var reminderDays: Int { didSet { defaults.set(reminderDays, forKey: "reminderDays") } }
+    /// Hides service names and prices in notifications and the menu bar.
+    var hideNames: Bool { didSet { defaults.set(hideNames, forKey: "hideNames") } }
+    var showInMenuBar: Bool { didSet { defaults.set(showInMenuBar, forKey: "showInMenuBar") } }
+
     init(_ defaults: UserDefaults) {
         self.defaults = defaults
+        renewalReminders = defaults.bool(forKey: "renewalReminders")
+        trialReminders = defaults.bool(forKey: "trialReminders")
+        reminderDays = defaults.object(forKey: "reminderDays") as? Int ?? 3
+        hideNames = defaults.bool(forKey: "hideNames")
+        showInMenuBar = defaults.object(forKey: "showInMenuBar") as? Bool ?? true
         autoLockMinutes = defaults.object(forKey: "autoLockMinutes") as? Int ?? 5
     }
     func eraseAll() {
         for key in defaults.dictionaryRepresentation().keys where !key.hasPrefix("NS") && !key.hasPrefix("Apple") { defaults.removeObject(forKey: key) }
-        autoLockMinutes = 5
+        autoLockMinutes = 5; renewalReminders = false; trialReminders = false; reminderDays = 3; hideNames = false; showInMenuBar = true
     }
 }
 
@@ -56,6 +70,9 @@ final class AppStore {
     var selectedAccount: UUID?
     /// The account being added or edited, if the editor is open.
     var editingAccount: Account?
+    var editingSubscription: Subscription?
+    /// Only the next renewal is remembered while locked, for the menu bar.
+    private(set) var nextEvent: BillingEvent?
     var toast: Toast?
     var errorText: String?
 
@@ -109,6 +126,7 @@ final class AppStore {
         lastActivity = .now
         phase = .unlocked
         cleanUpPasswords()
+        refreshReminders()
     }
 
     func lock() {
@@ -117,7 +135,7 @@ final class AppStore {
         undo?.removeAllActions(withTarget: self)
         secure.lock()
         data = VaultData()
-        toast = nil; errorText = nil; selectedAccount = nil; editingAccount = nil
+        toast = nil; errorText = nil; selectedAccount = nil; editingAccount = nil; editingSubscription = nil
         themes.preview = nil
         phase = .locked
     }
@@ -156,6 +174,7 @@ final class AppStore {
             MainActor.assumeIsolated { _ = store.replace(with: old, undoName: undoName) }
         }
         undo?.setActionName(undoName)
+        refreshReminders()
         return true
     }
 
@@ -206,6 +225,25 @@ final class AppStore {
         if selectedAccount == account.id { selectedAccount = nil }
     }
 
+    // MARK: Subscriptions
+
+    func save(_ sub: Subscription) -> Bool {
+        change(String(localized: "Saved \(sub.service)")) { data in
+            if let i = data.subscriptions.firstIndex(where: { $0.id == sub.id }) { data.subscriptions[i] = sub } else { data.subscriptions.append(sub) }
+        }
+    }
+    func delete(_ sub: Subscription) {
+        change(String(localized: "Deleted \(sub.service)"), toast: true) { $0.subscriptions.removeAll { $0.id == sub.id } }
+    }
+
+    /// Plans notifications again and updates the menu bar. Called after every change.
+    func refreshReminders() {
+        guard phase == .unlocked else { return }
+        nextEvent = Billing.events(data.subscriptions, days: 366).first
+        Reminders.schedule(Reminders.plan(data.subscriptions, renewals: prefs.renewalReminders, trials: prefs.trialReminders,
+                                          daysBefore: prefs.reminderDays, hideNames: prefs.hideNames))
+    }
+
     func removeDemoData() {
         change(String(localized: "Demo data removed"), toast: true) { DemoData.remove(from: &$0) }
     }
@@ -216,6 +254,8 @@ final class AppStore {
             try secure.eraseEverything()
             undo?.removeAllActions(withTarget: self)
             data = VaultData()
+            nextEvent = nil
+            Reminders.schedule([])
             themes.eraseAll()
             prefs.eraseAll()
             section = .home
