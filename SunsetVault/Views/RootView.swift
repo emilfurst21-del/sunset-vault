@@ -19,6 +19,7 @@ struct RootView: View {
         .tint(look.accent)
         .background(look.page)
         .ignoresSafeArea()
+        .sheet(item: .init(get: { store.transfer }, set: { store.transfer = $0 })) { TransferSheet(transfer: $0).environment(\.look, look) }
         .preferredColorScheme(store.themes.scheme)
         .alert("Something went wrong", isPresented: .init(get: { store.errorText != nil }, set: { if !$0 { store.errorText = nil } })) {
             Button("OK") {}
@@ -57,7 +58,6 @@ struct MainView: View {
         .sheet(item: .init(get: { store.editingAccount }, set: { store.editingAccount = $0 })) { AccountEditor(draft: $0).environment(\.look, look) }
         .sheet(item: .init(get: { store.editingSubscription }, set: { store.editingSubscription = $0 })) { SubscriptionEditor(draft: $0).environment(\.look, look) }
         .sheet(item: .init(get: { store.editingPassword }, set: { store.editingPassword = $0 })) { PasswordEditor(account: $0.account, typed: $0.suggested ?? "").environment(\.look, look) }
-        .sheet(item: .init(get: { store.transfer }, set: { store.transfer = $0 })) { TransferSheet(transfer: $0).environment(\.look, look) }
         .onAppear { store.undo = undo }
         .onChange(of: undo) { store.undo = undo }
     }
@@ -180,7 +180,7 @@ struct ToastView: View {
 struct LockView: View {
     @Environment(AppStore.self) private var store
     @Environment(\.look) private var look
-    @Environment(\.controlActiveState) private var active
+    @State private var startingOver = false
     var body: some View {
         ZStack(alignment: .topLeading) {
             SunsetScene(progress: 0.55, theme: look.theme)
@@ -190,9 +190,21 @@ struct LockView: View {
                 Button("Unlock") { Task { await store.unlock() } }
                     .buttonStyle(MainButton()).keyboardShortcut(.defaultAction)
                 Text("Use Touch ID or your Mac password").font(.system(size: 14)).foregroundStyle(.white.opacity(0.85))
+                if store.needsRescue {
+                    VStack(alignment: .leading, spacing: 12) {
+                        Text("Your data can't be opened on this Mac").font(.system(size: 14, weight: .medium))
+                        Text("Restore a backup to get everything back, or start over with an empty app.").font(.system(size: 14)).foregroundStyle(look.secondary)
+                        HStack(spacing: 8) {
+                            Button("Restore a backup") { store.transfer = .restore }.buttonStyle(QuietButton())
+                            Button("Start over") { startingOver = true }.buttonStyle(QuietButton(danger: true))
+                        }
+                    }
+                    .frame(width: 340, alignment: .leading).card(overPicture: true)
+                }
             }
             .padding(.leading, 64).padding(.top, 96)
         }
         .task { await store.unlock() }
+        .sheet(isPresented: $startingOver) { EraseSheet().environment(\.look, look) }
     }
 }

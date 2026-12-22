@@ -18,7 +18,7 @@ macOS 27 or later · Native SwiftUI · No internet access · No third-party code
 The sun on the Home screen is your progress. It sinks as accounts leave your old email, and the city lights come on.
 
 > [!WARNING]
-> **Still being built.** There is no backup yet (planned for 0.6). Try it with the built-in demo data, and wait for 1.0 before you trust it with real passwords.
+> **Still being built.** Try it with the built-in demo data, and wait for 1.0 before you trust it with real passwords.
 
 ## What it does
 
@@ -30,6 +30,7 @@ The sun on the Home screen is your progress. It sinks as accounts leave your old
 | **Passwords** | Generator, strength meter and a check for reused passwords. Hidden until you approve |
 | **Subscriptions** | Prices, free trials, a chart by category, a renewal calendar, reminders and a menu bar item |
 | **Family** | Mark who an account belongs to and follow a checklist to hand it over |
+| **Backup** | One encrypted file with everything in it, checked as soon as it is made. Restore it on this Mac or a new one |
 | **Themes** | Three built in, plus an editor for your own colors and background picture |
 
 ## Screenshots
@@ -65,11 +66,11 @@ After an update, macOS may ask whether Sunset Vault can use its Keychain item. E
 
 ## Go back to an older version
 
-1. Quit Sunset Vault.
+1. In Sunset Vault, choose **File > Make a backup**, then quit the app.
 2. Download the older zip from [Releases](https://github.com/emilfurst21-del/sunset-vault/releases) and replace the app in Applications.
 
 > [!CAUTION]
-> Your data is stored outside the app, so replacing the app doesn't delete it. But an older version may not understand data saved by a newer one, and going back has not been tested yet. Until backups arrive in 0.6, only do this with demo data.
+> Your data is stored outside the app, so replacing the app doesn't delete it. But an older version may not understand data saved by a newer one. If that happens it says so and changes nothing. Versions before 0.6 can't open backups.
 
 ## Privacy and security
 
@@ -80,7 +81,7 @@ After an update, macOS may ask whether Sunset Vault can use its Keychain item. E
 - **It locks itself** when you are away and when the Mac sleeps.
 - **Copied passwords are cleared** from the clipboard after 30 seconds.
 
-What it can't protect you from: someone who knows your Mac password, or harmful software already running on your Mac. The encryption key can't leave this Mac, so if the Mac breaks before backups exist, the data is gone.
+What it can't protect you from: someone who knows your Mac password, or harmful software already running on your Mac. The encryption key can't leave this Mac, so if the Mac breaks and you have no backup, the data is gone.
 
 It does **not** sync with Apple's Passwords app. You can move passwords between the two with a CSV file, which the app warns you about because it holds readable passwords.
 
@@ -91,7 +92,7 @@ It does **not** sync with Apple's Passwords app. You can move passwords between 
 - [x] **0.3** Subscriptions, calendar, reminders and menu bar
 - [x] **0.4** Passwords, generator and strength meter
 - [x] **0.5** Import from and export to Apple's Passwords app
-- [ ] **0.6** Encrypted backup and restore
+- [x] **0.6** Encrypted backup and restore
 - [ ] **1.0** Quick search with Cmd+K, ready for Swedish, user guide and security review
 
 ## Build it yourself

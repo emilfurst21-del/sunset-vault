@@ -286,6 +286,16 @@ final class SecureStore {
         }
     }
 
+    /// Restores on a Mac where nothing can be opened: a new one, or one with damaged data.
+    /// An unreadable vault file is put aside, not deleted.
+    func createFrom(_ data: VaultData, passwords: [UUID: String]) throws {
+        if FileManager.default.fileExists(atPath: file.path) {
+            try FileManager.default.moveItem(at: file, to: folder.appending(path: "vault-unreadable-\(Int(Date.now.timeIntervalSince1970)).data"))
+        }
+        try create(with: data)
+        try setPasswords(passwords)
+    }
+
     func undoRestore() throws -> VaultData {
         guard var ring = keyring, let vaultKey, let before = ring.beforeRestore else { throw VaultError.locked }
         let data = try read(fileBeforeRestore, vaultKey)
@@ -299,7 +309,8 @@ final class SecureStore {
 
     func eraseEverything() throws {
         try storage.delete()
-        for url in [file, fileBeforeRestore] where FileManager.default.fileExists(atPath: url.path) {
+        let old = ((try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)) ?? []).filter { $0.lastPathComponent.hasPrefix("vault") }
+        for url in old {
             try FileManager.default.removeItem(at: url)
         }
         lock()

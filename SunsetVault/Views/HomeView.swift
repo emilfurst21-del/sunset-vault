@@ -25,6 +25,14 @@ struct HomeView: View {
                             UpcomingCard().frame(width: max(280, (geo.size.width - 64) * 0.40))
                         }
                         .padding(.top, 16)
+                        if store.backupIsDue {
+                            HStack {
+                                Text(store.prefs.lastBackup == nil ? "You have no backup yet. If this Mac breaks, your data is gone." : "Your last backup is more than a month old.").font(.system(size: 14))
+                                Spacer()
+                                Button("Make a backup") { store.transfer = .backup }.buttonStyle(QuietButton())
+                            }
+                            .card().padding(.top, 16)
+                        }
                     }
                     .padding(.horizontal, 24).padding(.bottom, 24)
                 }

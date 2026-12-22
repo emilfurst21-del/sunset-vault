@@ -65,6 +65,8 @@ enum DemoMode {
                 store.transfer = .importCSV
             }),
             ("export", { demoRows = []; store.transfer = .exportCSV }),
+            ("backup", { store.transfer = .backup }),
+            ("restore", { store.transfer = .restore }),
         ]
     }
     static var demoRows: [ImportRow] = []

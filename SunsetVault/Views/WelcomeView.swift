@@ -26,6 +26,7 @@ struct WelcomeView: View {
                 .frame(maxHeight: .infinity, alignment: .topLeading)
                 HStack {
                     if step > 0 { Button("Back") { step -= 1 }.buttonStyle(QuietButton()) }
+                    else { Button("Restore a backup") { store.transfer = .restore }.buttonStyle(QuietButton()) }
                     Spacer()
                     if step < 3 {
                         Button("Continue") { step += 1 }.buttonStyle(MainButton()).keyboardShortcut(.defaultAction)

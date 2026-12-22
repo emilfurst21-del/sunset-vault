@@ -2,6 +2,14 @@
 
 What changed in each version, in plain words.
 
+## 0.6
+
+- Encrypted backups, protected by a password you choose
+- Every backup is opened again right away, to prove that it can be restored
+- Restore with a preview, on this Mac or a new one, and undo the last restore
+- A reminder on Home when you have no recent backup
+- If your data is ever damaged, the lock screen offers a restore instead of leaving you stuck
+
 ## 0.5
 
 - Import the file you export from Apple's Passwords app, with a preview before anything is saved

@@ -2,7 +2,7 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 enum Transfer: String, Identifiable {
-    case importCSV, exportCSV
+    case importCSV, exportCSV, backup, restore
     var id: String { rawValue }
 }
 
@@ -19,6 +19,8 @@ struct TransferSheet: View {
                 ImportSheet()
                 #endif
             case .exportCSV: ExportSheet()
+            case .backup: BackupSheet()
+            case .restore: RestoreSheet()
             }
         }
         .padding(24).background(look.card).foregroundStyle(look.text)

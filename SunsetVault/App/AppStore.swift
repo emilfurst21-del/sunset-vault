@@ -40,6 +40,7 @@ final class Preferences {
     /// Hides service names and prices in notifications and the menu bar.
     var hideNames: Bool { didSet { defaults.set(hideNames, forKey: "hideNames") } }
     var showInMenuBar: Bool { didSet { defaults.set(showInMenuBar, forKey: "showInMenuBar") } }
+    var lastBackup: Date? { didSet { defaults.set(lastBackup, forKey: "lastBackup") } }
 
     init(_ defaults: UserDefaults) {
         self.defaults = defaults
@@ -48,11 +49,12 @@ final class Preferences {
         reminderDays = defaults.object(forKey: "reminderDays") as? Int ?? 3
         hideNames = defaults.bool(forKey: "hideNames")
         showInMenuBar = defaults.object(forKey: "showInMenuBar") as? Bool ?? true
+        lastBackup = defaults.object(forKey: "lastBackup") as? Date
         autoLockMinutes = defaults.object(forKey: "autoLockMinutes") as? Int ?? 5
     }
     func eraseAll() {
         for key in defaults.dictionaryRepresentation().keys where !key.hasPrefix("NS") && !key.hasPrefix("Apple") { defaults.removeObject(forKey: key) }
-        autoLockMinutes = 5; renewalReminders = false; trialReminders = false; reminderDays = 3; hideNames = false; showInMenuBar = true
+        autoLockMinutes = 5; renewalReminders = false; trialReminders = false; reminderDays = 3; hideNames = false; showInMenuBar = true; lastBackup = nil
     }
 }
 
@@ -86,6 +88,9 @@ final class AppStore {
     @ObservationIgnored weak var undo: UndoManager?
     @ObservationIgnored private var lastActivity = Date.now
     @ObservationIgnored private var isUnlocking = false
+    /// The saved data or its key can't be read, so the lock screen offers a restore.
+    private(set) var needsRescue = false
+    private(set) var canUndoRestore = false
 
     init(folder: URL, storage: KeyringStorage, keys: DeviceKeys, defaults: UserDefaults) {
         secure = SecureStore(folder: folder, storage: storage, keys: keys)
@@ -132,7 +137,10 @@ final class AppStore {
         defer { isUnlocking = false }
         await attempt {
             let approval = try await Gate.approve(String(localized: "open Sunset Vault"))
-            data = try secure.unlock(approval)
+            do { data = try secure.unlock(approval) } catch let error as VaultError {
+                needsRescue = error == .damagedVault || error == .keyMissing
+                throw error
+            }
             unlocked()
         }
     }
@@ -140,6 +148,8 @@ final class AppStore {
     private func unlocked() {
         lastActivity = .now
         phase = .unlocked
+        needsRescue = false
+        canUndoRestore = secure.canUndoRestore
         cleanUpPasswords()
         refreshReminders()
     }
@@ -363,6 +373,60 @@ final class AppStore {
         return done
     }
 
+    // MARK: Backup
+
+    /// Your own data is worth reminding about, demo data is not.
+    var backupIsDue: Bool {
+        data.accounts.contains { !$0.isDemo } && (prefs.lastBackup ?? .distantPast) < .now.addingTimeInterval(-30 * 86_400)
+    }
+
+    /// Writes the backup, then opens it again from disk to prove that it can be restored.
+    func makeBackup(password: String, to url: URL) async -> Bool {
+        var done = false
+        await attempt {
+            let approval = try await Gate.approve(String(localized: "back up your passwords"))
+            let contents = BackupContents(vault: data, passwords: try secure.passwords(for: data.accounts.map(\.id), approval), themes: themes.custom)
+            try await Task.detached {
+                try Backup.seal(contents, password: password).write(to: url)
+                guard try Backup.open(Data(contentsOf: url), password: password) == contents else { throw BackupError.damaged }
+            }.value
+            prefs.lastBackup = contents.created
+            done = true
+        }
+        return done
+    }
+
+    /// Replaces everything with the backup. The old data is kept so it can be brought back.
+    func restore(_ contents: BackupContents) async -> Bool {
+        var done = false
+        await attempt {
+            _ = try await Gate.approve(String(localized: "restore a backup"))
+            if phase == .unlocked { try secure.replaceAll(with: contents.vault, passwords: contents.passwords) }
+            else { try secure.createFrom(contents.vault, passwords: contents.passwords) }
+            undo?.removeAllActions(withTarget: self)
+            data = contents.vault
+            // Themes you already have stay as they are.
+            let selected = themes.selectedID
+            for theme in contents.themes where !themes.all.contains(where: { $0.id == theme.id }) { try? themes.save(theme) }
+            themes.selectedID = selected
+            selectedAccount = nil
+            unlocked()
+            done = true
+        }
+        return done
+    }
+
+    func undoRestore() async {
+        await attempt {
+            _ = try await Gate.approve(String(localized: "bring back your data from before the restore"))
+            data = try secure.undoRestore()
+            undo?.removeAllActions(withTarget: self)
+            selectedAccount = nil
+            unlocked()
+            show(Toast(text: String(localized: "Your data from before the restore is back")))
+        }
+    }
+
     // MARK: Subscriptions
 
     func save(_ sub: Subscription) -> Bool {
@@ -397,6 +461,7 @@ final class AppStore {
             themes.eraseAll()
             prefs.eraseAll()
             section = .home
+            needsRescue = false; canUndoRestore = false; transfer = nil
             phase = .welcome
         }
     }
